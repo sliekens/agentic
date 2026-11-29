@@ -37,6 +37,10 @@ This plugin provides engineering skills for issue backlog burn-down, bug reports
 
 ## Change Log
 
+### v2.16.1
+
+- Backlog's skill description is a folded YAML scalar, so the colon after `work-once` is text and the skill file parses
+
 ### v2.16.0
 
 - Added Duh. On a choice-like turn where the answer might be obvious, it drops every option a recorded lock, the code, or a wait already decides, and continues when one option remains
