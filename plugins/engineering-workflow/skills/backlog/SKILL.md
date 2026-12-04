@@ -1,7 +1,7 @@
 ---
 name: backlog
 description: >-
-  Front door to the workspace backlog: walk blocked issues with the user one at a time, or route a new item to the owning skill. A walk re-investigates each fork first, decides and unblocks single-option or two-way-door forks without asking, and asks the user with recommended options only for real forks or one-way doors. Each decision is recorded and `blocked` comes off; decisions leaving no work close the issue, the rest return to normal pick order, and only an approved contract step gets `next:expand-and-contract`. Use when the user runs /backlog, asks to walk, review, or triage the backlog or blocked issues, asks what is waiting on them, or asks to add to the backlog. Route defects to `bug-report`, structural debt with no failing behavior to `technical-debt-audit`, and a missing tracker record to `workspace-setup`. Do not use to fix an issue (`fix-loop`), or from `work-once`: this skill needs a person.
+  Front door to the workspace backlog: walk blocked issues with the user one at a time, or route a new item to the owning skill. A walk re-investigates each fork first, decides and unblocks single-option or two-way-door forks without asking, and asks the user with recommended options only for real forks or one-way doors. Each decision is recorded and `blocked` comes off; decisions leaving no work close the issue, and the rest return to normal pick order (issues that need `yak-shave` or multi-slice `expand-and-contract` are flagged for the user to run directly). Use when the user runs /backlog, asks to walk, review, or triage the backlog or blocked issues, asks what is waiting on them, or asks to add to the backlog. Route defects to `bug-report`, structural debt with no failing behavior to `technical-debt-audit`, and a missing tracker record to `workspace-setup`. Do not use to fix an issue (`fix-loop`): this skill walks decisions with a person.
 ---
 
 # Backlog
@@ -14,15 +14,14 @@ its kind. This skill does not fix anything.
 
 - `/backlog`, or a request to walk or add to the backlog, authorizes reading
   the issue-tracker record, the issues, and the code; commenting on issues;
-  removing the blocked marker; writing a cursor for a skill other than
-  `fix-loop`; closing an issue whose decision leaves no work; and creating one
-  issue for an item that is neither a defect nor debt.
+  removing the blocked marker; closing an issue whose decision leaves no work;
+  and creating one issue for an item that is neither a defect nor debt.
 - It does not authorize a fix, a commit, or a contract step the user has not
-  approved. The fix is `fix-loop`. The contract step is
+  approved. The fix is `fix-loop`. Multi-slice parallel change is
   `expand-and-contract`.
 - It does not authorize choosing a tracker. A missing record stops the run
   for `workspace-setup`.
-- `work-once` does not run this skill. A walk waits on a person.
+- A walk waits on a person.
 
 ## Walk state
 
@@ -43,7 +42,7 @@ do not invent replacements.
 | `stop_reason` | empty | the ending step | the report |
 
 `ops` holds the **List and search**, **Read**, **Comment**, **Label**,
-**Create**, blocked convention, and **Cursor Set** operations, taken from the
+**Create**, and blocked convention operations, taken from the
 record as it reads now. A user turn invalidates any issue read before it.
 
 ## 1. Read the tracker record
@@ -51,8 +50,8 @@ record as it reads now. A user turn invalidates any issue read before it.
 Read `ISSUE_TRACKER.md` from the workspace's agent-doc folder. Store the path
 and `ops`.
 
-Failure edge: the file is missing, an operation is still a placeholder, or
-`Cursor` is missing. Set `stop_reason` to `tracker-missing` and stop. The next
+Failure edge: the file is missing or an operation is still a placeholder.
+Set `stop_reason` to `tracker-missing` and stop. The next
 owner is `workspace-setup`. Do not guess a host or a command.
 
 Done when `tracker_path` and every `ops` entry are set from the file.
@@ -132,10 +131,8 @@ For each `issue_id`:
    - `tooling` — the block is a missing tool, MCP server, credential, or
      route for one agent on one host.
    - `resolved` — the code or the evidence shows the problem is gone.
-4. **Act on the class.** Never write a `fix-loop` cursor. An unblocked issue
-   already enters the tracker's pick order, and a cursor would jump it ahead
-   of unfixed issues, so the loop would spend its wakes on walk results
-   instead of fixes. Leave any lifecycle stage and its check time alone.
+4. **Act on the class.** Unblocked issues return to the tracker's normal pick
+   order. Leave any lifecycle stage and its check time alone.
    - `one-good`, `two-way`, `resolved`: take the remaining option, or the
      simplest good one. Do not ask. Comment the decision, the rejected
      options with their reasons, and how to revert. Remove the blocked marker.
@@ -155,10 +152,12 @@ For each `issue_id`:
      problems, with the agent and host it affects. On the issue, replace the
      blocked marker with a line naming that tooling issue, agent, and host.
 5. **Store the answer** in `decision` with its source `(user)`:
-   - an option: comment the decision and the options that were on the table,
-     and remove the blocked marker. Close the issue when the option leaves no
-     work. When the option approves a contract step, set the cursor to
-     `expand-and-contract`.
+   - an option: comment the decision and the options that were on the table.
+     Close the issue when the option leaves no work. When the option calls for
+     `yak-shave` or multi-slice `expand-and-contract`, keep the blocked marker
+     so `fix-loop` does not re-pick it, and note in the report that the issue
+     is ready for the user to run that skill directly. Otherwise remove the
+     blocked marker so the issue returns to normal pick order.
    - a grant: comment it and remove the blocked marker.
    - an answer that changes a standing rule (an approval rule, a restriction,
      an access assumption): change the rule in the repository instructions
@@ -177,7 +176,7 @@ Done when every id in `queue` has a result, or the user said `stop`. Set
 
 | Ending | Evidence | Next owner |
 | --- | --- | --- |
-| `walked` | one result per blocked issue | `fix-loop` or `work-once`, through the pick order |
+| `walked` | one result per blocked issue | `fix-loop` through the pick order (or `yak-shave` / `expand-and-contract` where noted) |
 | `stopped` | the results so far | the user, on the next `/backlog` |
 | `filed` | the id from **Create** | `fix-loop` |
 | `duplicate` | the existing id | the user |

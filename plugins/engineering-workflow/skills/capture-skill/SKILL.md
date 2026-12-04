@@ -81,7 +81,6 @@ Read the nearest neighbor's `SKILL.md` and match its section pattern. Required i
 - Each step is one confirmed primitive, or a handoff.
 - The step states the names that primitive's entry requires, and what is true when the step is done.
 - A handoff names the other skill and stops. The new skill does not contain that skill's procedure.
-- A skill that `work-once` can run ends in a [work result](references/work-result.md) in tick mode. It names `next_skill` and does not load it. A direct request from a person may still continue into the next skill when the procedure says so.
 - The new skill does not tell its operator to open this catalog.
 
 On each neighbor, add one sentence at the step where the new skill takes over, and one clause in that neighbor's description. Leave the neighbor's procedure as it was.
@@ -97,7 +96,6 @@ Re-read the new skill against its description and against each kept primitive's 
 - The names that primitive's "In a skill" section requires appear in the step.
 - No step repeats a neighbor's procedure.
 - Every handoff is named on both sides.
-- A skill that `work-once` can run returns a work result in tick mode and does not load `next_skill` there.
 - The name, the directory, and the description agree.
 - Nothing in the new skill depends on this catalog.
 

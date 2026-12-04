@@ -58,8 +58,7 @@ agentic/
     │       │       ├── grounding.md
     │       │       ├── memory.md
     │       │       ├── primitives.md
-    │       │       ├── template.md
-    │       │       └── work-result.md
+    │       │       └── template.md
     │       ├── cause-effect-graphing/
     │       │   └── SKILL.md
     │       ├── combinatorial-testing/
@@ -116,8 +115,6 @@ agentic/
     │       │   ├── SKILL.md
     │       │   ├── LICENSE
     │       │   └── UPSTREAM.md
-    │       ├── work-once/
-    │       │   └── SKILL.md
     │       ├── workspace-setup/
     │       │   ├── SKILL.md
     │       │   └── references/

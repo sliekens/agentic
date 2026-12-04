@@ -1,6 +1,6 @@
 ---
 name: bug-report
-description: File one reported defect as an issue in the workspace issue tracker, with expected behavior, actual behavior, a repro or an explicit `none`, and evidence as identifiers rather than log or trace payloads. Use when the user reports a bug, says something is broken, or asks to file or write a bug report, and that defect is not already an issue, including a defect `backlog` routes here. Search open issues first and stop when one states the same actual behavior. Stop when the new issue exists. Do not fix it (`fix-loop`). When the issue-tracker record is missing, stop and use `workspace-setup`. When `work-once` is the caller, return the stop record and do not write the cursor. Do not use for a structural-debt inventory with no failing behavior (`technical-debt-audit`), or to diagnose an intermittent build (`flaky-build-investigation`).
+description: File one reported defect as an issue in the workspace issue tracker, with expected behavior, actual behavior, a repro or an explicit `none`, and evidence as identifiers rather than log or trace payloads. Use when the user reports a bug, says something is broken, or asks to file or write a bug report, and that defect is not already an issue, including a defect `backlog` routes here. Search open issues first and stop when one states the same actual behavior. Stop when the new issue exists. Do not fix it (`fix-loop`). When the issue-tracker record is missing, stop and use `workspace-setup`. Do not use for a structural-debt inventory with no failing behavior (`technical-debt-audit`), or to diagnose an intermittent build (`flaky-build-investigation`).
 ---
 
 # Bug Report
@@ -39,7 +39,6 @@ do not invent replacements.
 | `body` | empty | step 4 | step 5 |
 | `issue_id` | empty | step 5 | stop |
 | `stop_reason` | empty | the ending step | the report |
-| `next_skill` | `none` | the ending step | the report |
 
 `tracker_path` is an identifier. A wait on step 3 invalidates `create_op`
 until step 5 re-reads the record.
@@ -163,16 +162,16 @@ Done when `issue_id` is the id the tracker returned.
 
 ## 6. Stop
 
-Set `stop_reason`, `issue_id`, and `next_skill`. Record them in the task.
-Record the operation names, not response payloads. This is a [work result](../capture-skill/references/work-result.md). This skill does not write the cursor. When `work-once` is the caller, it writes the cursor. `filed` and `duplicate` use `next_skill: none`, so the next wake takes the oldest actionable issue.
+Set `stop_reason` and `issue_id`. Record them in the task. Record the operation
+names, not response payloads.
 
-| Ending | `issue_id` | `next_skill` |
+| Ending | `issue_id` | Next owner |
 | --- | --- | --- |
-| `filed` | the id from create, or from the single search after an unclear create | `none` |
-| `duplicate` | `duplicate_id` | `none` |
+| `filed` | the id from create, or from the single search after an unclear create | `fix-loop` |
+| `duplicate` | `duplicate_id` | the user |
 | `tracker-missing` | `none` | `workspace-setup` |
-| `refused` | `none` | `none` |
-| `blocked` | the id when one exists, otherwise `none` | `none` |
+| `refused` | `none` | the user |
+| `blocked` | the id when one exists, otherwise `none` | the user |
 
 Report the ending, the id when there is one, and that this skill does not
 fix the defect.

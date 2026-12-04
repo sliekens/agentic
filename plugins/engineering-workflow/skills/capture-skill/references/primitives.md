@@ -6,8 +6,6 @@ Capture Skill reads this index first, then the group file for each primitive it 
 
 Architectures are recipes, and they live in [Recipes](#recipes). ReAct, plan-and-execute, RAG, and reflection stay out of the block list so a skill can swap one primitive and keep the same job.
 
-A skill that `work-once` can run returns a [work result](work-result.md) when it stops. That file is the return protocol, not a primitive.
-
 ## How to read an entry
 
 Each entry has the same parts:

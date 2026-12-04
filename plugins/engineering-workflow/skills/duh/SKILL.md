@@ -158,7 +158,7 @@ Done when the question is asked, or the skip is recorded.
 The trace stores the ending name and the evidence. The trace stays in the task. The budget is one re-read.
 
 - `proceed`: evidence is the survivor and a source that entails it. The parent owns the next action. This skill stops.
-- `ask`: evidence is two or more survivors, each with the reason only the user can choose. The user owns the next action. When the parent is an interview, `grill-me` asks that one question and recommends one option. When the parent is a fix unit, `fix-loop` writes the decision record, marks the issue blocked, and returns `needs-user`. This skill does not do that job.
+- `ask`: evidence is two or more survivors, each with the reason only the user can choose. The user owns the next action. When the parent is an interview, `grill-me` asks that one question and recommends one option. When the parent is a fix unit, `fix-loop` writes the decision record and marks the issue blocked. This skill does not do that job.
 - `blocked`: evidence is no survivor after one re-read. The parent owns the next action. The parent does not ask the rejected question.
 
 Done when the trace has the ending and the evidence.
