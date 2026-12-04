@@ -97,6 +97,8 @@ agentic/
     │       │       └── visual-chart.md
     │       ├── realign/
     │       │   └── SKILL.md
+    │       ├── reframe/
+    │       │   └── SKILL.md
     │       ├── scenario-analysis/
     │       │   └── SKILL.md
     │       ├── scenario-design/
