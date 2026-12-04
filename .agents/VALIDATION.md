@@ -14,7 +14,7 @@ Which checks prove a change works depends on the change. Run every entry whose t
 - **Trigger:** any change
 - **Run:** `python scripts/validate-agent-plugins.py`, then `git diff --check`
 - **Passes when:** the validator exits 0 and prints "Validated ... Agent Plugins v1 packages", and `git diff --check` prints nothing
-- **Pitfalls:** the validator checks structure only (manifests, adapters, catalogs, frontmatter, README markers). It does not check skill behavior, SemVer choice, or changelog accuracy
+- **Pitfalls:** the validator checks structure only (manifests, adapters, catalogs, YAML frontmatter including the 1024-character skill description limit, README markers). It does not check skill behavior, SemVer choice, or changelog accuracy
 
 ## Plugin package, adapter, or catalog
 
@@ -28,13 +28,13 @@ Which checks prove a change works depends on the change. Run every entry whose t
 - **Trigger:** changes to `plugins/*/skills/**` or `agents/`
 - **Run:** the completion gate, then read the skill's `SKILL.md` against its own frontmatter description. When behavior changed, invoke the skill once in a session
 - **Passes when:** the validator accepts the frontmatter and the skill behaves as its description says in the session
-- **Pitfalls:** the validator passes on any non-empty description, so it cannot catch wrong instructions. An installed plugin cache (`~/.claude/plugins/cache/`) holds the released copy, not the working tree
+- **Pitfalls:** the validator checks valid YAML frontmatter and the 1024-character description limit, so it cannot catch wrong instructions. An installed plugin cache (`~/.claude/plugins/cache/`) holds the released copy, not the working tree
 
 ## Validation scripts
 
 - **Trigger:** changes to `scripts/*.py`
 - **Run:** `python scripts/validate-agent-plugins.py`, `python scripts/sync-plugin-metadata.py --check`, `python scripts/sync-readme-structure.py --check`
-- **Passes when:** all three exit 0 on the unchanged tree, and a deliberately stale adapter or catalog makes the matching script fail
+- **Passes when:** all three exit 0 on the unchanged tree, and a deliberately stale adapter, stale catalog, invalid skill frontmatter, or >1024-character skill description makes the matching script fail
 - **Pitfalls:** no tests exist for the scripts, so a script that always passes looks the same as a working one
 
 ## Known gaps

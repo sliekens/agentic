@@ -99,7 +99,7 @@ python scripts/validate-agent-plugins.py
 git diff --check
 ```
 
-The plugin validator checks stale Claude adapters, catalogs, package containment, basic frontmatter, and the root README marker block. It does not validate the SemVer decision, changelog or inventory accuracy, or authored behavior. Check those manually and run or verify the applicable change-specific checks separately.
+The plugin validator checks stale Claude adapters, catalogs, package containment, valid YAML skill frontmatter (including the 1024-character description limit), and the root README marker block. It does not validate the SemVer decision, changelog or inventory accuracy, or authored behavior. Check those manually and run or verify the applicable change-specific checks separately.
 
 Inspect final `git status` and the complete diff, including untracked files. Confirm:
 

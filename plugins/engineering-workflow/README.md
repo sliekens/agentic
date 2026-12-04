@@ -37,6 +37,10 @@ This plugin provides engineering skills for issue backlog burn-down, bug reports
 
 ## Change Log
 
+### v2.16.2
+
+- Shortened the `analyze-complexity`, `backlog`, `capture-skill`, `fix-loop`, `scenario-design`, and `workspace-setup` skill descriptions to stay within the 1024-character limit
+
 ### v2.16.1
 
 - Backlog's skill description is a folded YAML scalar, so the colon after `work-once` is text and the skill file parses

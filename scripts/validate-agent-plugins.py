@@ -9,10 +9,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    import yaml
+except ImportError:
+    yaml = None
+
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGINS = ROOT / "plugins"
 SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+MAX_SKILL_DESCRIPTION_LENGTH = 1024
 ALLOWED_FIELDS = {
     "$schema",
     "name",
@@ -26,6 +32,26 @@ ALLOWED_FIELDS = {
     "extensions",
 }
 NAME_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$")
+BLOCK_SCALAR_PATTERN = re.compile(
+    r"^(?P<style>[>|])(?:(?P<indent1>[1-9])(?P<chomp1>[-+]?)|(?P<chomp2>[-+]?)(?P<indent2>[1-9]?))(?:\s+#.*)?$"
+)
+TOP_LEVEL_KEY_PATTERN = re.compile(r"^([A-Za-z0-9_.-]+):(?:[ \t]+(.*)|[ \t]*)$")
+DOUBLE_QUOTED_ESCAPES = {
+    "0": "\0",
+    "a": "\a",
+    "b": "\b",
+    "t": "\t",
+    "\t": "\t",
+    "n": "\n",
+    "v": "\v",
+    "f": "\f",
+    "r": "\r",
+    "e": "\x1b",
+    " ": " ",
+    '"': '"',
+    "/": "/",
+    "\\": "\\",
+}
 
 
 def load_json(path: Path) -> dict:
@@ -36,14 +62,290 @@ def load_json(path: Path) -> dict:
     return value
 
 
-def frontmatter_value(text: str, key: str) -> str | None:
-    if not text.startswith("---"):
-        return None
-    closing = text.find("\n---", 3)
-    if closing < 0:
-        return None
-    match = re.search(rf"(?m)^{re.escape(key)}:\s*[\"']?([^\r\n\"']+)", text[:closing])
-    return match.group(1).strip() if match else None
+def extract_frontmatter_block(text: str) -> str:
+    lines = text.splitlines()
+    if not lines or lines[0].rstrip(" \t") != "---":
+        raise ValueError("missing opening '---' delimiter")
+    for idx in range(1, len(lines)):
+        if lines[idx].rstrip(" \t") == "---":
+            return "\n".join(lines[1:idx]) + ("\n" if idx > 1 else "")
+    raise ValueError("missing closing '---' delimiter")
+
+
+def _fold_block_lines(lines: list[str]) -> str:
+    out: list[str] = []
+    idx = 0
+    count = len(lines)
+    while idx < count:
+        line = lines[idx]
+        if line == "":
+            blank_count = 0
+            while idx < count and lines[idx] == "":
+                blank_count += 1
+                idx += 1
+            if out:
+                out.append("\n" * blank_count)
+            continue
+
+        is_more_indented = line[0] in (" ", "\t")
+        if out and not out[-1].endswith("\n"):
+            if is_more_indented or out[-1].startswith((" ", "\t")):
+                out.append("\n")
+            else:
+                out.append(" ")
+        out.append(line)
+        idx += 1
+    return "".join(out)
+
+
+def _parse_block_scalar(header: str, lines: list[str], start: int) -> tuple[str, int]:
+    match = BLOCK_SCALAR_PATTERN.fullmatch(header.strip())
+    assert match is not None
+    style = match.group("style")
+    chomp = match.group("chomp1") or match.group("chomp2") or ""
+    explicit_indent_str = match.group("indent1") or match.group("indent2")
+    explicit_indent = int(explicit_indent_str) if explicit_indent_str else None
+
+    raw_lines: list[str] = []
+    idx = start
+    while idx < len(lines):
+        line = lines[idx]
+        if line.strip() == "":
+            raw_lines.append("")
+            idx += 1
+            continue
+        if line[0] not in (" ", "\t"):
+            break
+        raw_lines.append(line)
+        idx += 1
+
+    indent = explicit_indent
+    if indent is None:
+        for line in raw_lines:
+            if line != "":
+                indent = len(line) - len(line.lstrip(" "))
+                break
+    if indent is None:
+        indent = 0
+
+    stripped: list[str] = []
+    for line in raw_lines:
+        if line == "":
+            stripped.append("")
+        elif len(line) >= indent and line[:indent] == " " * indent:
+            stripped.append(line[indent:])
+        else:
+            raise ValueError("inconsistent indentation in block scalar")
+
+    trailing_blanks = 0
+    while stripped and stripped[-1] == "":
+        stripped.pop()
+        trailing_blanks += 1
+
+    if not stripped:
+        if chomp == "+":
+            return ("\n" * trailing_blanks, idx)
+        return ("", idx)
+
+    body = "\n".join(stripped) if style == "|" else _fold_block_lines(stripped)
+    if chomp == "-":
+        return (body, idx)
+    if chomp == "+":
+        return (body + "\n" * (1 + trailing_blanks), idx)
+    return (body + "\n", idx)
+
+
+def _unescape_double_quoted(raw: str) -> str:
+    chars: list[str] = []
+    idx = 0
+    while idx < len(raw):
+        ch = raw[idx]
+        if ch != "\\":
+            chars.append(ch)
+            idx += 1
+            continue
+        idx += 1
+        if idx >= len(raw):
+            raise ValueError("unterminated escape sequence in double-quoted string")
+        esc = raw[idx]
+        if esc in DOUBLE_QUOTED_ESCAPES:
+            chars.append(DOUBLE_QUOTED_ESCAPES[esc])
+            idx += 1
+        elif esc == "x" and idx + 2 < len(raw):
+            chars.append(chr(int(raw[idx + 1 : idx + 3], 16)))
+            idx += 3
+        elif esc == "u" and idx + 4 < len(raw):
+            chars.append(chr(int(raw[idx + 1 : idx + 5], 16)))
+            idx += 5
+        elif esc == "U" and idx + 8 < len(raw):
+            chars.append(chr(int(raw[idx + 1 : idx + 9], 16)))
+            idx += 9
+        else:
+            raise ValueError(f"unsupported escape sequence \\{esc} in double-quoted string")
+    return "".join(chars)
+
+
+def _parse_double_quoted(first: str, lines: list[str], start: int) -> tuple[str, int]:
+    parts: list[str] = []
+    current = first[1:]
+    idx = start
+    while True:
+        pos = 0
+        escaped = False
+        while pos < len(current):
+            ch = current[pos]
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                trailing = current[pos + 1 :].strip()
+                if trailing and not trailing.startswith("#"):
+                    raise ValueError("unexpected trailing characters after double-quoted string")
+                parts.append(current[:pos])
+                joined = " ".join(part.strip() for part in parts if part.strip() != "")
+                if len(parts) == 1:
+                    joined = parts[0]
+                return (_unescape_double_quoted(joined), idx)
+            pos += 1
+        parts.append(current)
+        if idx >= len(lines):
+            raise ValueError("unterminated double-quoted string")
+        current = lines[idx]
+        idx += 1
+
+
+def _parse_single_quoted(first: str, lines: list[str], start: int) -> tuple[str, int]:
+    parts: list[str] = []
+    current = first[1:]
+    idx = start
+    while True:
+        pos = 0
+        while pos < len(current):
+            if current[pos] == "'":
+                if pos + 1 < len(current) and current[pos + 1] == "'":
+                    pos += 2
+                    continue
+                trailing = current[pos + 1 :].strip()
+                if trailing and not trailing.startswith("#"):
+                    raise ValueError("unexpected trailing characters after single-quoted string")
+                parts.append(current[:pos])
+                joined = " ".join(part.strip() for part in parts if part.strip() != "")
+                if len(parts) == 1:
+                    joined = parts[0]
+                return (joined.replace("''", "'"), idx)
+            pos += 1
+        parts.append(current)
+        if idx >= len(lines):
+            raise ValueError("unterminated single-quoted string")
+        current = lines[idx]
+        idx += 1
+
+
+def _parse_frontmatter_stdlib(block: str) -> dict[str, object]:
+    lines = block.splitlines()
+    data: dict[str, object] = {}
+    idx = 0
+    while idx < len(lines):
+        line = lines[idx]
+        if not line.strip() or line.lstrip().startswith("#"):
+            idx += 1
+            continue
+        match = TOP_LEVEL_KEY_PATTERN.fullmatch(line)
+        if not match:
+            raise ValueError(f"invalid frontmatter line: {line!r}")
+        key = match.group(1)
+        raw = (match.group(2) or "").strip()
+        idx += 1
+
+        if raw == "":
+            nested: list[str] = []
+            while idx < len(lines):
+                nxt = lines[idx]
+                if nxt.strip() == "":
+                    idx += 1
+                    continue
+                if nxt[0] in (" ", "\t"):
+                    nested.append(nxt)
+                    idx += 1
+                    continue
+                break
+            data[key] = nested if nested else None
+        elif BLOCK_SCALAR_PATTERN.fullmatch(raw):
+            value, idx = _parse_block_scalar(raw, lines, idx)
+            data[key] = value
+        elif raw.startswith('"'):
+            value, idx = _parse_double_quoted(raw, lines, idx)
+            data[key] = value
+        elif raw.startswith("'"):
+            value, idx = _parse_single_quoted(raw, lines, idx)
+            data[key] = value
+        else:
+            scalar_lines = [raw]
+            while idx < len(lines):
+                nxt = lines[idx]
+                if nxt.strip() == "":
+                    lookahead = idx + 1
+                    while lookahead < len(lines) and lines[lookahead].strip() == "":
+                        lookahead += 1
+                    if lookahead < len(lines) and lines[lookahead][0] in (" ", "\t"):
+                        scalar_lines.append("")
+                        idx += 1
+                        continue
+                    break
+                if nxt[0] in (" ", "\t"):
+                    scalar_lines.append(nxt.strip())
+                    idx += 1
+                    continue
+                break
+            for scalar_line in scalar_lines:
+                cleaned = re.sub(r"[ \t]+#.*$", "", scalar_line)
+                if re.search(r":(?:[ \t]|$)", cleaned):
+                    raise ValueError(f"unquoted colon in plain scalar for {key!r}")
+            cleaned_lines = [re.sub(r"[ \t]+#.*$", "", s) for s in scalar_lines]
+            value = _fold_block_lines(cleaned_lines).strip()
+            data[key] = value
+    return data
+
+
+def parse_frontmatter(text: str) -> dict[str, object]:
+    block = extract_frontmatter_block(text)
+    if yaml is not None:
+        try:
+            data = yaml.safe_load(block)
+        except yaml.YAMLError as error:
+            raise ValueError(f"invalid YAML: {error}") from error
+        if not isinstance(data, dict):
+            raise ValueError("frontmatter must be a YAML mapping")
+        return data
+    return _parse_frontmatter_stdlib(block)
+
+
+def validate_skill(skill_root: Path) -> list[str]:
+    errors: list[str] = []
+    skill_file = skill_root / "SKILL.md"
+    if not skill_file.is_file():
+        return [f"{skill_root.relative_to(ROOT)}: missing regular SKILL.md"]
+
+    rel_skill = skill_file.relative_to(ROOT)
+    text = skill_file.read_text(encoding="utf-8")
+    try:
+        frontmatter = parse_frontmatter(text)
+    except ValueError as error:
+        return [f"{rel_skill}: invalid frontmatter: {error}"]
+
+    skill_name = frontmatter.get("name")
+    if not isinstance(skill_name, str) or skill_name != skill_root.name:
+        errors.append(f"{rel_skill}: name {skill_name!r} does not match directory")
+
+    description = frontmatter.get("description")
+    if not isinstance(description, str) or not description.strip():
+        errors.append(f"{rel_skill}: missing description")
+    elif len(description) > MAX_SKILL_DESCRIPTION_LENGTH:
+        errors.append(
+            f"{rel_skill}: description exceeds {MAX_SKILL_DESCRIPTION_LENGTH} characters ({len(description)})"
+        )
+    return errors
 
 
 def is_within(path: Path, root: Path) -> bool:
@@ -106,19 +408,7 @@ def validate_plugin(plugin_root: Path) -> list[str]:
         errors.append(f"{relative_root}: missing skills directory")
     else:
         for skill_root in sorted(path for path in skills_root.iterdir() if path.is_dir()):
-            skill_file = skill_root / "SKILL.md"
-            if not skill_file.is_file():
-                errors.append(f"{skill_root.relative_to(ROOT)}: missing regular SKILL.md")
-                continue
-            text = skill_file.read_text(encoding="utf-8")
-            skill_name = frontmatter_value(text, "name")
-            description = frontmatter_value(text, "description")
-            if skill_name != skill_root.name:
-                errors.append(
-                    f"{skill_file.relative_to(ROOT)}: name {skill_name!r} does not match directory"
-                )
-            if not description:
-                errors.append(f"{skill_file.relative_to(ROOT)}: missing description")
+            errors.extend(validate_skill(skill_root))
 
     for path in plugin_root.rglob("*"):
         if not is_within(path, plugin_root):
@@ -158,6 +448,11 @@ def main() -> int:
     for plugin_root in plugin_roots:
         errors.extend(validate_plugin(plugin_root))
 
+    repo_skills_root = ROOT / ".agents" / "skills"
+    if repo_skills_root.is_dir():
+        for skill_root in sorted(path for path in repo_skills_root.iterdir() if path.is_dir()):
+            errors.extend(validate_skill(skill_root))
+
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
@@ -169,7 +464,9 @@ def main() -> int:
     print(
         f"Validated {len(plugin_roots)} Agent Plugins v1 packages and {skill_count} independently discoverable skills."
     )
-    print("Validated package containment, Claude adapters, and marketplace synchronization.")
+    print(
+        "Validated package containment, skill frontmatter and description lengths, Claude adapters, and marketplace synchronization."
+    )
     return 0
 
 
