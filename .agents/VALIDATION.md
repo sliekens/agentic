@@ -14,7 +14,7 @@ Which checks prove a change works depends on the change. Run every entry whose t
 - **Trigger:** any change
 - **Run:** `python scripts/validate-agent-plugins.py`, then `git diff --check`
 - **Passes when:** the validator exits 0 and prints "Validated ... Agent Plugins v1 packages", and `git diff --check` prints nothing
-- **Pitfalls:** the validator checks structure (manifests, adapters, catalogs, YAML frontmatter including the 1024-character skill description limit, README markers). It also rejects a sequential feature identifier. That is an F, a hyphen, and then three or more digits, N characters, or hash marks. It does not check skill behavior, SemVer choice, or changelog accuracy
+- **Pitfalls:** the validator checks structure (manifests, adapters, catalogs, YAML frontmatter including the 1024-character skill description limit, README markers). It also rejects a sequential feature identifier. That is an F, a hyphen, and then three or more digits, N characters, or hash marks. The feature-identifier scan skips gitignored files, symlinks, and non-regular files. It does not check skill behavior, SemVer choice, or changelog accuracy
 
 ## Plugin package, adapter, or catalog
 

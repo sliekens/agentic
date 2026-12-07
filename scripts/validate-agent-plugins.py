@@ -426,18 +426,92 @@ def validate_plugin(plugin_root: Path) -> list[str]:
     return errors
 
 
-def reject_sequential_feature_ids() -> list[str]:
-    """Reject leftover sequential feature identifiers such as three-digit F- codes.
+def gitignored_paths() -> set[str]:
+    """Return untracked ignored paths relative to the repo, directories with a trailing slash."""
+    completed = subprocess.run(
+        [
+            "git",
+            "ls-files",
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--directory",
+            "-z",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
+    if completed.returncode == 0:
+        ignored: set[str] = set()
+        for raw in completed.stdout.split(b"\0"):
+            if raw:
+                ignored.add(raw.decode("utf-8", "surrogateescape"))
+        return ignored
+    # Git is unavailable. Keep literal .gitignore paths out of the scan.
+    fallback: set[str] = set()
+    gitignore = ROOT / ".gitignore"
+    try:
+        lines = gitignore.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return fallback
+    for line in lines:
+        pattern = line.strip()
+        if not pattern or pattern.startswith("#") or pattern.startswith("!"):
+            continue
+        if any(char in pattern for char in "*?["):
+            continue
+        fallback.add(pattern.lstrip("/"))
+    return fallback
 
-    Product maps use descriptive reference paths. See
+
+def is_gitignored(relative: str, ignored: set[str]) -> bool:
+    candidate = relative.strip("/")
+    if not candidate or candidate == ".":
+        return False
+    if candidate in ignored or f"{candidate}/" in ignored:
+        return True
+    parent = candidate
+    while "/" in parent:
+        parent = parent.rsplit("/", 1)[0]
+        if parent in ignored or f"{parent}/" in ignored:
+            return True
+    return False
+
+
+def relative_posix(directory: Path, name: str) -> str:
+    if directory == ROOT:
+        return name
+    return f"{directory.relative_to(ROOT).as_posix()}/{name}"
+
+
+def reject_sequential_feature_ids() -> list[str]:
+    """Reject leftover sequential feature identifiers in regular text files.
+
+    Skip gitignored paths, symlinks, and non-regular files. Product maps use
+    descriptive reference paths. See
     plugins/engineering-workflow/skills/product-map/SKILL.md.
     """
     errors: list[str] = []
-    for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [name for name in dirnames if name not in SKIP_SCAN_DIRS]
+    ignored = gitignored_paths()
+    for dirpath, dirnames, filenames in os.walk(ROOT, followlinks=False):
+        directory = Path(dirpath)
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name not in SKIP_SCAN_DIRS
+            and not (directory / name).is_symlink()
+            and not is_gitignored(relative_posix(directory, name), ignored)
+        ]
         for filename in filenames:
-            path = Path(dirpath) / filename
+            path = directory / filename
+            if is_gitignored(relative_posix(directory, filename), ignored):
+                continue
+            if path.is_symlink():
+                continue
             try:
+                if not path.is_file():
+                    continue
                 data = path.read_bytes()
             except OSError as error:
                 errors.append(f"{path.relative_to(ROOT)}: {error}")
