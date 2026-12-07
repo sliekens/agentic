@@ -130,7 +130,7 @@ Report which units and facets were inspected and which were not, which cells are
 ## Relationship to adjacent skills
 
 - Use `realign` when the inconsistency is among several implementations of one pattern inside one codebase and there is no second artifact to compare against.
-- Use `product-map` to build a current-state side when only the implementation exists; its feature IDs make good rows for the grid.
+- Use `product-map` to build a current-state side when only the implementation exists; its feature names and reference paths make good rows for the grid.
 - Use `analyze-complexity` when the divergence is that the implementation is far more complicated than its design, and the real question is how much of that is unavoidable.
 - Use `technical-debt-audit` when implementation-side remediations are large enough to track as debt instead of fixing now.
 - Use `design-space-exploration` when the conclusion is that neither side describes the right design.

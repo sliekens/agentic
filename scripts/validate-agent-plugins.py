@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -32,6 +33,8 @@ ALLOWED_FIELDS = {
     "extensions",
 }
 NAME_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$")
+SEQUENTIAL_FEATURE_ID = re.compile(r"(?<!\w)F-(?:\d{3,}|N{3,}|#{3,})(?!\w)")
+SKIP_SCAN_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".mypy_cache"}
 BLOCK_SCALAR_PATTERN = re.compile(
     r"^(?P<style>[>|])(?:(?P<indent1>[1-9])(?P<chomp1>[-+]?)|(?P<chomp2>[-+]?)(?P<indent2>[1-9]?))(?:\s+#.*)?$"
 )
@@ -423,6 +426,112 @@ def validate_plugin(plugin_root: Path) -> list[str]:
     return errors
 
 
+def gitignored_paths() -> set[str]:
+    """Return untracked ignored paths relative to the repo, directories with a trailing slash."""
+    completed = subprocess.run(
+        [
+            "git",
+            "ls-files",
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--directory",
+            "-z",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
+    if completed.returncode == 0:
+        ignored: set[str] = set()
+        for raw in completed.stdout.split(b"\0"):
+            if raw:
+                ignored.add(raw.decode("utf-8", "surrogateescape"))
+        return ignored
+    # Git is unavailable. Keep literal .gitignore paths out of the scan.
+    fallback: set[str] = set()
+    gitignore = ROOT / ".gitignore"
+    try:
+        lines = gitignore.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return fallback
+    for line in lines:
+        pattern = line.strip()
+        if not pattern or pattern.startswith("#") or pattern.startswith("!"):
+            continue
+        if any(char in pattern for char in "*?["):
+            continue
+        fallback.add(pattern.lstrip("/"))
+    return fallback
+
+
+def is_gitignored(relative: str, ignored: set[str]) -> bool:
+    candidate = relative.strip("/")
+    if not candidate or candidate == ".":
+        return False
+    if candidate in ignored or f"{candidate}/" in ignored:
+        return True
+    parent = candidate
+    while "/" in parent:
+        parent = parent.rsplit("/", 1)[0]
+        if parent in ignored or f"{parent}/" in ignored:
+            return True
+    return False
+
+
+def relative_posix(directory: Path, name: str) -> str:
+    if directory == ROOT:
+        return name
+    return f"{directory.relative_to(ROOT).as_posix()}/{name}"
+
+
+def reject_sequential_feature_ids() -> list[str]:
+    """Reject leftover sequential feature identifiers in regular text files.
+
+    Skip gitignored paths, symlinks, and non-regular files. Product maps use
+    descriptive reference paths. See
+    plugins/engineering-workflow/skills/product-map/SKILL.md.
+    """
+    errors: list[str] = []
+    ignored = gitignored_paths()
+    for dirpath, dirnames, filenames in os.walk(ROOT, followlinks=False):
+        directory = Path(dirpath)
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name not in SKIP_SCAN_DIRS
+            and not (directory / name).is_symlink()
+            and not is_gitignored(relative_posix(directory, name), ignored)
+        ]
+        for filename in filenames:
+            path = directory / filename
+            if is_gitignored(relative_posix(directory, filename), ignored):
+                continue
+            if path.is_symlink():
+                continue
+            try:
+                if not path.is_file():
+                    continue
+                data = path.read_bytes()
+            except OSError as error:
+                errors.append(f"{path.relative_to(ROOT)}: {error}")
+                continue
+            if b"\0" in data:
+                continue
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            for lineno, line in enumerate(text.splitlines(), 1):
+                for match in SEQUENTIAL_FEATURE_ID.finditer(line):
+                    errors.append(
+                        f"{path.relative_to(ROOT)}:{lineno}: sequential feature identifier "
+                        f"{match.group(0)!r}. Use a descriptive reference path such as "
+                        "features/search-notes.md"
+                    )
+    return errors
+
+
 def main() -> int:
     errors = []
     for script in ("sync-plugin-metadata.py", "sync-readme-structure.py"):
@@ -453,6 +562,8 @@ def main() -> int:
         for skill_root in sorted(path for path in repo_skills_root.iterdir() if path.is_dir()):
             errors.extend(validate_skill(skill_root))
 
+    errors.extend(reject_sequential_feature_ids())
+
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
@@ -465,7 +576,7 @@ def main() -> int:
         f"Validated {len(plugin_roots)} Agent Plugins v1 packages and {skill_count} independently discoverable skills."
     )
     print(
-        "Validated package containment, skill frontmatter and description lengths, Claude adapters, and marketplace synchronization."
+        "Validated package containment, skill frontmatter and description lengths, Claude adapters, marketplace synchronization, and descriptive feature references."
     )
     return 0
 
