@@ -34,15 +34,15 @@ Read the product map for this boundary. When the map is missing or stale for the
 
 The map records current behavior only. Retain, retire, and introduce stay out of it.
 
-Done when every current capability in the boundary has an ID on the map.
+Done when every current capability in the boundary has a stable reference path on the map.
 
 ## 3. Choose the set
 
 Assign one disposition to each capability, and introduce any capability the goal needs that the map does not have.
 
-| ID | Capability | Disposition | Why |
+| Reference | Capability | Disposition | Why |
 | --- | --- | --- | --- |
-| F-001 | Current capability | retain or retire | The reason, tied to an inherent invariant or to the goal |
+| `features/create-note.md` | Create note | retain or retire | The reason, tied to an inherent invariant or to the goal |
 | new | Capability the map lacks | introduce | Why the goal needs it, and why the current structure cannot hold it |
 
 Retiring a capability that drops an inherent invariant is not valid. Move that invariant onto a retained or introduced capability.

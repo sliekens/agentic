@@ -37,6 +37,10 @@ This plugin provides engineering skills for issue backlog burn-down, bug reports
 
 ## Change Log
 
+### v2.18.1
+
+- Yak Shave and planning skills cite descriptive feature reference paths, such as `features/create-note.md`
+
 ### v2.18.0
 
 - Added Reframe: challenge the unstated premises of an existing or in-progress mechanism, generate the reframing questions the user did not ask, evaluate grounded structural alternatives against `keep-current`, and deliver a source-bound Reframing Brief

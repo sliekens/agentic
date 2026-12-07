@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -32,6 +33,8 @@ ALLOWED_FIELDS = {
     "extensions",
 }
 NAME_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$")
+SEQUENTIAL_FEATURE_ID = re.compile(r"(?<!\w)F-(?:\d{3,}|N{3,}|#{3,})(?!\w)")
+SKIP_SCAN_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".mypy_cache"}
 BLOCK_SCALAR_PATTERN = re.compile(
     r"^(?P<style>[>|])(?:(?P<indent1>[1-9])(?P<chomp1>[-+]?)|(?P<chomp2>[-+]?)(?P<indent2>[1-9]?))(?:\s+#.*)?$"
 )
@@ -423,6 +426,38 @@ def validate_plugin(plugin_root: Path) -> list[str]:
     return errors
 
 
+def reject_sequential_feature_ids() -> list[str]:
+    """Reject leftover sequential feature identifiers such as three-digit F- codes.
+
+    Product maps use descriptive reference paths. See
+    plugins/engineering-workflow/skills/product-map/SKILL.md.
+    """
+    errors: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [name for name in dirnames if name not in SKIP_SCAN_DIRS]
+        for filename in filenames:
+            path = Path(dirpath) / filename
+            try:
+                data = path.read_bytes()
+            except OSError as error:
+                errors.append(f"{path.relative_to(ROOT)}: {error}")
+                continue
+            if b"\0" in data:
+                continue
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            for lineno, line in enumerate(text.splitlines(), 1):
+                for match in SEQUENTIAL_FEATURE_ID.finditer(line):
+                    errors.append(
+                        f"{path.relative_to(ROOT)}:{lineno}: sequential feature identifier "
+                        f"{match.group(0)!r}. Use a descriptive reference path such as "
+                        "features/search-notes.md"
+                    )
+    return errors
+
+
 def main() -> int:
     errors = []
     for script in ("sync-plugin-metadata.py", "sync-readme-structure.py"):
@@ -453,6 +488,8 @@ def main() -> int:
         for skill_root in sorted(path for path in repo_skills_root.iterdir() if path.is_dir()):
             errors.extend(validate_skill(skill_root))
 
+    errors.extend(reject_sequential_feature_ids())
+
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
@@ -465,7 +502,7 @@ def main() -> int:
         f"Validated {len(plugin_roots)} Agent Plugins v1 packages and {skill_count} independently discoverable skills."
     )
     print(
-        "Validated package containment, skill frontmatter and description lengths, Claude adapters, and marketplace synchronization."
+        "Validated package containment, skill frontmatter and description lengths, Claude adapters, marketplace synchronization, and descriptive feature references."
     )
     return 0
 
