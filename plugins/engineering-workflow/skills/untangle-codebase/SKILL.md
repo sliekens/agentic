@@ -1,6 +1,6 @@
 ---
 name: untangle-codebase
-description: Untangle a whole codebase in one pass, so agents working in it read less per change, break less without noticing, and debug faster. Lists every place the code gets "should these pieces change together?" wrong, redesigns from first principles, and carries the refactor through until subagents find nothing left worth fixing. Use when the user runs /untangle-codebase or asks to untangle, restructure, or thoroughly refactor the whole codebase now. Do not use to file structural problems as issues without fixing them (`technical-debt-audit`), to map inherent versus accidental complexity without changing code (`analyze-complexity`), to settle one recurring problem solved several ways (`realign`), to fix one backlog issue at a time on a sound architecture (`fix-loop`), or to replace one system behind a new interface (`yak-shave`).
+description: Untangle a whole codebase in one pass, so agents working in it read less per change, break less without noticing, and debug faster. Lists every place the code gets "should these pieces change together?" wrong, redesigns from first principles, and carries the refactor through until subagents find nothing left worth fixing. Use when the user runs /untangle-codebase or asks to untangle, restructure, or thoroughly refactor the whole codebase now. Do not use to file structural problems as issues without fixing them (`technical-debt-audit`), to map inherent versus accidental complexity without changing code (`analyze-complexity`), to settle one recurring problem solved several ways (`realign`), to make a small local fix on a sound architecture, or to replace one system behind a new interface (`yak-shave`).
 license: MIT (see LICENSE and UPSTREAM.md)
 disable-model-invocation: true
 argument-hint: "[optional area or concern to focus on]"
@@ -147,5 +147,4 @@ Then with the fixes:
 - Use `technical-debt-audit` when the problems should be written up as issues and fixed later, not now.
 - Use `analyze-complexity` when the goal is a map of inherent and accidental complexity, with no code change.
 - Use `realign` when the problem is one recurring job done several different ways.
-- Use `fix-loop` when the work is one backlog issue at a time on an architecture that is already sound.
 - Use `yak-shave` when one system must be replaced behind a new interface through `expand-and-contract`.

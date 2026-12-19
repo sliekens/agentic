@@ -92,7 +92,7 @@ Apply **When the architecture is the obstacle** before a gap becomes a test or a
 
 Scenario work comes first. An architecture obstacle found there is the push into `yak-shave`.
 
-- The current structure can hold the scenario. The gap is a missing test, an undefined case, or a local defect. Leave it as a scenario gap. A missing test goes to `blind-spot-coverage`. A local defect on a sound architecture goes to `fix-loop`.
+- The current structure can hold the scenario. The gap is a missing test, an undefined case, or a local defect. Leave it as a scenario gap. A missing test goes to `blind-spot-coverage`. File an unfiled defect with `bug-report`, or fix a local defect directly on the sound architecture.
 - The scenario cannot be realized without stacking complexity, or it needs a capability the architecture cannot hold. Stop extending scenarios on that architecture. Continue under `yak-shave` with the boundary and the scenarios that exposed the obstacle.
 
 An architecture obstacle does not become more rows on the current structure.

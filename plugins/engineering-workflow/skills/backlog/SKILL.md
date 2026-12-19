@@ -1,14 +1,14 @@
 ---
 name: backlog
 description: >-
-  Front door to the workspace backlog: walk blocked issues with the user one at a time, or route a new item to the owning skill. A walk re-investigates each fork first, decides and unblocks single-option or two-way-door forks without asking, and asks the user with recommended options only for real forks or one-way doors. Each decision is recorded and `blocked` comes off; decisions leaving no work close the issue, and the rest return to normal pick order (issues that need `yak-shave` or multi-slice `expand-and-contract` are flagged for the user to run directly). Use when the user runs /backlog, asks to walk, review, or triage the backlog or blocked issues, asks what is waiting on them, or asks to add to the backlog. Route defects to `bug-report`, structural debt with no failing behavior to `technical-debt-audit`, and a missing tracker record to `workspace-setup`. Do not use to fix an issue (`fix-loop`): this skill walks decisions with a person.
+  Front door to the workspace backlog: walk blocked issues with the user one at a time, or route a new item to the owning skill. A walk re-investigates each fork first, decides and unblocks single-option or two-way-door forks without asking, and asks the user with recommended options only for real forks or one-way doors. Each decision is recorded and `blocked` comes off; decisions leaving no work close the issue, and the rest return to normal pick order (issues that need `yak-shave` or multi-slice `expand-and-contract` are flagged for the user to run directly). Use when the user runs /backlog, asks to walk, review, or triage the backlog or blocked issues, asks what is waiting on them, or asks to add to the backlog. Route defects to `bug-report`, structural debt with no failing behavior to `technical-debt-audit`, and a missing tracker record to `workspace-setup`. Do not use to implement or fix an issue: this skill walks decisions with a person.
 ---
 
 # Backlog
 
-One entry point for the backlog. A walk turns blocked issues back into work
-that `fix-loop` can take. An add files a new item through the skill that owns
-its kind. This skill does not fix anything.
+One entry point for the backlog. A walk turns blocked issues back into
+actionable open work. An add files a new item through the skill that owns its
+kind. This skill does not fix anything.
 
 ## Authority boundary
 
@@ -17,8 +17,7 @@ its kind. This skill does not fix anything.
   removing the blocked marker; closing an issue whose decision leaves no work;
   and creating one issue for an item that is neither a defect nor debt.
 - It does not authorize a fix, a commit, or a contract step the user has not
-  approved. The fix is `fix-loop`. Multi-slice parallel change is
-  `expand-and-contract`.
+  approved. Multi-slice parallel change is `expand-and-contract`.
 - It does not authorize choosing a tracker. A missing record stops the run
   for `workspace-setup`.
 - A walk waits on a person.
@@ -155,9 +154,9 @@ For each `issue_id`:
    - an option: comment the decision and the options that were on the table.
      Close the issue when the option leaves no work. When the option calls for
      `yak-shave` or multi-slice `expand-and-contract`, keep the blocked marker
-     so `fix-loop` does not re-pick it, and note in the report that the issue
-     is ready for the user to run that skill directly. Otherwise remove the
-     blocked marker so the issue returns to normal pick order.
+     and note in the report that the issue is ready for the user to run that
+     skill directly. Otherwise remove the blocked marker so the issue returns
+     to normal pick order.
    - a grant: comment it and remove the blocked marker.
    - an answer that changes a standing rule (an approval rule, a restriction,
      an access assumption): change the rule in the repository instructions
@@ -176,9 +175,9 @@ Done when every id in `queue` has a result, or the user said `stop`. Set
 
 | Ending | Evidence | Next owner |
 | --- | --- | --- |
-| `walked` | one result per blocked issue | `fix-loop` through the pick order (or `yak-shave` / `expand-and-contract` where noted) |
+| `walked` | one result per blocked issue | normal pick order (or `yak-shave` / `expand-and-contract` where noted) |
 | `stopped` | the results so far | the user, on the next `/backlog` |
-| `filed` | the id from **Create** | `fix-loop` |
+| `filed` | the id from **Create** | the user |
 | `duplicate` | the existing id | the user |
 | `handed-off` | the receiving skill | `bug-report` or `technical-debt-audit` |
 | `tracker-missing` | the missing operation | `workspace-setup` |

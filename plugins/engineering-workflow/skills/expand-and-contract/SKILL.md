@@ -1,6 +1,6 @@
 ---
 name: expand-and-contract
-description: Replace a system with Parallel Change, also called Expand and Contract. Build the new structure beside the old one, migrate existing usages, then delete the old structure. A later slice waits until production has reached its checkpoint. An additive migration must be in production before code that uses the new schema deploys. A version that has stopped using the old schema must be the running version before a destructive migration removes it. Use when `yak-shave` has confirmed the capability set and the interface, or when the user asks for parallel change or expand-and-contract and that set is already decided. Do not use to choose which capabilities to retain, retire, or introduce (`yak-shave`), to harden a sound architecture (`fix-loop`), to choose among greenfield designs (`design-space-exploration`), or to release or deploy.
+description: Replace a system with Parallel Change, also called Expand and Contract. Build the new structure beside the old one, migrate existing usages, then delete the old structure. A later slice waits until production has reached its checkpoint. An additive migration must be in production before code that uses the new schema deploys. A version that has stopped using the old schema must be the running version before a destructive migration removes it. Use when `yak-shave` has confirmed the capability set and the interface, or when the user asks for parallel change or expand-and-contract and that set is already decided. Do not use to choose which capabilities to retain, retire, or introduce (`yak-shave`), to make a local fix on a sound architecture, to choose among greenfield designs (`design-space-exploration`), or to release or deploy.
 ---
 
 # Expand and Contract
@@ -12,7 +12,7 @@ Parallel Change. Build the new structure, migrate existing usages, then delete t
 - `/expand-and-contract`, a handoff from `yak-shave`, or a request to run Parallel Change authorizes the three steps inside the analyzed boundary, within the repository's normal change process.
 - With a confirmed set, Expand builds that interface. Retired capabilities disappear in Contract. Introduced capabilities appear in Expand.
 - Without a confirmed set, the new structure keeps current product behavior. A retain, retire, or introduce decision stops the work. Continue under `yak-shave`.
-- It does not authorize hardening a sound architecture whose current structure can hold the goal. That work is `fix-loop`.
+- It does not authorize a local fix on a sound architecture whose current structure can hold the goal.
 - It does not authorize production releases or deployments. A checkpoint stops the skill until the user supplies production evidence. Reaching that checkpoint is a release. This skill does not run it.
 
 ## 1. Judge
@@ -21,7 +21,7 @@ Run `analyze-complexity` on the boundary. Read **Stacking complexity** and class
 
 - A confirmed capability set and interface are in hand. Keep going. Expand builds that interface.
 - The set is missing, and the architecture is unsound or the goal needs a capability the structure cannot hold. Stop and run `yak-shave`.
-- The architecture is sound and the current structure can hold the goal. Stop and hand the work to `fix-loop`.
+- The architecture is sound and the current structure can hold the goal. Stop and handle the work as a normal local fix.
 
 Done when one of those three is chosen and the inherent invariants are named.
 
@@ -72,7 +72,7 @@ Done when nothing in the codebase references the old structure, the destructive 
 
 ## Validate and land
 
-Each slice uses this section. Run the repository validation runbook for the files and behavior the slice touches, the same completion rule `fix-loop` uses. Land the slice as that runbook's `Integration` section says. Comment the slice and the next checkpoint on the issue. Leave the issue open while a checkpoint is unmet.
+Each slice uses this section. Run every entry in the repository validation runbook (`VALIDATION.md`) whose trigger matches the files and behavior the slice touches, plus the completion gate. Land the slice as that runbook's `Integration` section says. Comment the slice and the next checkpoint on the issue. Leave the issue open while a checkpoint is unmet.
 
 When the change came from `yak-shave`, update the product map with `product-map` after Contract, so the map matches the new current behavior.
 

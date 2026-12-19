@@ -1,6 +1,6 @@
 ---
 name: analyze-complexity
-description: Separate inherent complexity (requirements and external constraints) from accidental complexity in a code path, system, workflow, or architecture, and define the invariants a simplification must preserve. Use when asked what complexity is necessary or unavoidable, for inherent vs. accidental complexity, why a subsystem cannot be simpler, or for a complexity map before refactoring. Also use before a technical-debt audit when constraints and removable complexity are mixed, and before structural changes so changes remove accidental complexity instead of stacking it (`fix-loop`, `yak-shave`, `expand-and-contract`, and other structure-changing skills read **Stacking complexity**). Do not use for competing greenfield designs (`design-space-exploration`), a pure structural-debt inventory (`technical-debt-audit`), or a whole-codebase refactor done now (`untangle-codebase`).
+description: Separate inherent complexity (requirements and external constraints) from accidental complexity in a code path, system, workflow, or architecture, and define the invariants a simplification must preserve. Use when asked what complexity is necessary or unavoidable, for inherent vs. accidental complexity, why a subsystem cannot be simpler, or for a complexity map before refactoring. Also use before a technical-debt audit when constraints and removable complexity are mixed, and before structural changes so changes remove accidental complexity instead of stacking it (`yak-shave`, `expand-and-contract`, and other structure-changing skills read **Stacking complexity**). Do not use for competing greenfield designs (`design-space-exploration`), a pure structural-debt inventory (`technical-debt-audit`), or a whole-codebase refactor done now (`untangle-codebase`).
 ---
 
 # Analyze Complexity
@@ -108,7 +108,7 @@ Class the architecture at the caller's boundary:
 
 Return the class, the inherent invariants, and the accidental parts. Do not design the replacement.
 
-`fix-loop` hardens a sound architecture and looks for a simplification on that boundary. `yak-shave` chooses the capability set and the interface when the architecture is unsound, or when the goal needs a capability the structure cannot hold. `expand-and-contract` then builds that interface. Any other skill about to change structure reads this section first and follows the same split.
+A sound architecture takes a local fix or simplification on that boundary. `yak-shave` chooses the capability set and the interface when the architecture is unsound, or when the goal needs a capability the structure cannot hold. `expand-and-contract` then builds that interface. Any other skill about to change structure reads this section first and follows the same split.
 
 ## Canonical document shape
 

@@ -18,7 +18,7 @@ Applied to `SKILL.md`:
 
 - Extended the `description` with when to use the skill and a handoff to each
   neighboring engineering-workflow skill: `technical-debt-audit`,
-  `analyze-complexity`, `realign`, `fix-loop`, and `yak-shave`.
+  `analyze-complexity`, `realign`, and `yak-shave`.
 - Added a `license` frontmatter field that points to `LICENSE` and this file.
 - Added a "Relationship to adjacent skills" section at the end.
 - Fixed the typo "a workaround om the codebase" to "a workaround in the codebase".

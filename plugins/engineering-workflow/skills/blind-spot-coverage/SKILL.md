@@ -1,6 +1,6 @@
 ---
 name: blind-spot-coverage
-description: Use this skill when deciding whether a behavior deserves a test, or when the user wants test coverage for blind spots in a specific method. A qualifying behavior gets one integration test for its longest happy path and smaller unit tests for durable edge cases and blind spots. Leave it untested when the behavior is not permanent, there is no invariant or contract to uphold, or the code is due for rearchitecture. Activate on "what should I test here?", on an explicit blind-spot request, and when `fix-loop` is about to add or keep a test. This is not line coverage. It locks durable invariants that are easy to miss.
+description: Use this skill when deciding whether a behavior deserves a test, or when the user wants test coverage for blind spots in a specific method. A qualifying behavior gets one integration test for its longest happy path and smaller unit tests for durable edge cases and blind spots. Leave it untested when the behavior is not permanent, there is no invariant or contract to uphold, or the code is due for rearchitecture. Activate on "what should I test here?", on an explicit blind-spot request, and before adding or keeping tests for a change. This is not line coverage. It locks durable invariants that are easy to miss.
 ---
 
 # Blind Spot Coverage

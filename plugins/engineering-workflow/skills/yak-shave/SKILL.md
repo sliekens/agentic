@@ -1,6 +1,6 @@
 ---
 name: yak-shave
-description: Plan a replacement before Parallel Change. Sniff out a bad system or a feature the current architecture cannot hold, inventory what that system does, decide which capabilities to retain, retire, or introduce, and design the interface for that set. Then enter `expand-and-contract`. Use when the user says yak shave or yak shaving, when a new feature does not fit the architecture, when `scenario-design` finds a scenario the architecture cannot hold, or when `fix-loop` stops because the architecture is unsound. Do not use to harden a sound architecture that already fits the goal (`fix-loop`), to build, migrate, and delete once the interface is confirmed (`expand-and-contract`), or to untangle the whole codebase in one pass rather than replace one system (`untangle-codebase`).
+description: Plan a replacement before Parallel Change. Sniff out a bad system or a feature the current architecture cannot hold, inventory what that system does, decide which capabilities to retain, retire, or introduce, and design the interface for that set. Then enter `expand-and-contract`. Use when the user says yak shave or yak shaving, when a new feature does not fit the architecture, or when `scenario-design` finds a scenario the architecture cannot hold. Do not use for a local fix on a sound architecture that already fits the goal, to build, migrate, and delete once the interface is confirmed (`expand-and-contract`), or to untangle the whole codebase in one pass rather than replace one system (`untangle-codebase`).
 ---
 
 # Yak Shave
@@ -9,10 +9,10 @@ The path from a bad system, or from a feature the current architecture cannot ho
 
 ## Authority boundary
 
-- `/yak-shave`, a handoff from `scenario-design` or `fix-loop`, or a request to replace a system authorizes the sniff, the inventory, the recommendation, and the interface design inside the boundary.
+- `/yak-shave`, a handoff from `scenario-design`, or a request to replace a system authorizes the sniff, the inventory, the recommendation, and the interface design inside the boundary.
 - Retain, retire, and introduce change what the product does. Show the dispositions and wait for the user before designing the interface or entering `expand-and-contract`.
 - It does not authorize building the new structure. That work is `expand-and-contract`.
-- It does not authorize hardening a sound architecture whose current structure can hold the goal. That work is `fix-loop`.
+- It does not authorize a local fix on a sound architecture whose current structure can hold the goal.
 - It does not authorize untangling the whole codebase in one pass. That work is `untangle-codebase`.
 
 ## 1. Sniff
@@ -24,7 +24,7 @@ Continue this skill when either is true:
 - the architecture is unsound;
 - the goal needs a capability the current structure cannot provide without a new interface.
 
-When the architecture is sound and the current structure can hold the goal, stop and hand the work to `fix-loop`.
+When the architecture is sound and the current structure can hold the goal, stop and handle the work as a normal local fix.
 
 Done when the class is named, the inherent invariants are named, and the reason to continue or stop is one sentence.
 

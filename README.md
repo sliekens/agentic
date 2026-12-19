@@ -77,8 +77,6 @@ agentic/
     │       │   └── SKILL.md
     │       ├── expand-and-contract/
     │       │   └── SKILL.md
-    │       ├── fix-loop/
-    │       │   └── SKILL.md
     │       ├── flaky-build-investigation/
     │       │   └── SKILL.md
     │       ├── fmea/

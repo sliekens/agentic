@@ -1,6 +1,6 @@
 ---
 name: workspace-setup
-description: Install and fit the workspace files that engineering-workflow skills depend on — the validation runbook (VALIDATION.md, including PR vs. direct-push integration) and the issue-tracker record (ISSUE_TRACKER.md) — from bundled seeds, workspace exploration, and a few easy-to-answer questions. Recommends an issue tracker from evidence (such as the git remote), records the choice, and migrates open work from committed markdown into that tracker (deleting migrated files unless repository files were chosen). Use when the user runs /workspace-setup, asks to set up or bootstrap the workflow, asks to move TODO, plan, or debt docs into the issue tracker, or when `fix-loop`, `bug-report`, or `backlog` finds its workspace file missing. Re-running updates an existing install without overwriting it. Do not use for personal collaboration preferences (`operator-setup`).
+description: Install and fit the workspace files that engineering-workflow skills depend on — the validation runbook (VALIDATION.md, including PR vs. direct-push integration) and the issue-tracker record (ISSUE_TRACKER.md) — from bundled seeds, workspace exploration, and a few easy-to-answer questions. Recommends an issue tracker from evidence (such as the git remote), records the choice, and migrates open work from committed markdown into that tracker (deleting migrated files unless repository files were chosen). Use when the user runs /workspace-setup, asks to set up or bootstrap the workflow, asks to move TODO, plan, or debt docs into the issue tracker, or when `expand-and-contract`, `bug-report`, or `backlog` finds its workspace file missing. Re-running updates an existing install without overwriting it. Do not use for personal collaboration preferences (`operator-setup`).
 ---
 
 # Workspace Setup
@@ -29,8 +29,8 @@ evidence, write the result, and report it as an assumption.
 
 | Seed | Default workspace path | Used by |
 | --- | --- | --- |
-| [references/VALIDATION.md](references/VALIDATION.md) | the workspace's agent-doc folder, for example `.agents/VALIDATION.md` or `docs/agents/validation.md` | `fix-loop` (steps 0, 4, 5, and 6) |
-| [references/ISSUE_TRACKER.md](references/ISSUE_TRACKER.md) | the same folder, for example `.agents/ISSUE_TRACKER.md` or `docs/agents/issue-tracker.md` | `fix-loop`, `bug-report`, `backlog`, `technical-debt-audit`, `cross-check`, `realign`, and every scenario-design technique that publishes its output |
+| [references/VALIDATION.md](references/VALIDATION.md) | the workspace's agent-doc folder, for example `.agents/VALIDATION.md` or `docs/agents/validation.md` | `expand-and-contract` and any change validated against the workspace runbook |
+| [references/ISSUE_TRACKER.md](references/ISSUE_TRACKER.md) | the same folder, for example `.agents/ISSUE_TRACKER.md` or `docs/agents/issue-tracker.md` | `bug-report`, `backlog`, `technical-debt-audit`, `cross-check`, `realign`, `yak-shave`, and every scenario-design technique that publishes its output |
 
 ## Authority boundary
 

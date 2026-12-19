@@ -1,21 +1,20 @@
 ---
 name: bug-report
-description: File one reported defect as an issue in the workspace issue tracker, with expected behavior, actual behavior, a repro or an explicit `none`, and evidence as identifiers rather than log or trace payloads. Use when the user reports a bug, says something is broken, or asks to file or write a bug report, and that defect is not already an issue, including a defect `backlog` routes here. Search open issues first and stop when one states the same actual behavior. Stop when the new issue exists. Do not fix it (`fix-loop`). When the issue-tracker record is missing, stop and use `workspace-setup`. Do not use for a structural-debt inventory with no failing behavior (`technical-debt-audit`), or to diagnose an intermittent build (`flaky-build-investigation`).
+description: File one reported defect as an issue in the workspace issue tracker, with expected behavior, actual behavior, a repro or an explicit `none`, and evidence as identifiers rather than log or trace payloads. Use when the user reports a bug, says something is broken, or asks to file or write a bug report, and that defect is not already an issue, including a defect `backlog` routes here. Search open issues first and stop when one states the same actual behavior. Stop when the new issue exists. Do not fix the defect. When the issue-tracker record is missing, stop and use `workspace-setup`. Do not use for a structural-debt inventory with no failing behavior (`technical-debt-audit`), or to diagnose an intermittent build (`flaky-build-investigation`).
 ---
 
 # Bug Report
 
-File one reported defect as an issue, then stop. The issue is input for
-`fix-loop`. `backlog` sends a defect here when the user adds one to the
-backlog. This skill does not confirm the defect against the code and does
-not change the code.
+File one reported defect as an issue, then stop. `backlog` sends a defect here
+when the user adds one to the backlog. This skill does not confirm the defect
+against the code and does not change the code.
 
 ## Authority boundary
 
 - `/bug-report`, or a request to file a bug, authorizes reading the
   issue-tracker record, searching open issues, and creating one issue.
 - It does not authorize a fix, a commit, a close, or an edit to any other
-  issue. The fix is `fix-loop`.
+  issue.
 - It does not authorize pasting logs, stack traces, or trace payloads into
   the issue. Evidence is an identifier.
 - It does not authorize choosing a tracker. A missing record stops the run
@@ -81,7 +80,7 @@ dropped. `actual` is the authority for the title when the title and `actual`
 disagree.
 
 A schema pass means the body matches this shape. It does not mean the defect
-is real. `fix-loop` confirms that.
+is real. Confirm the defect when working the issue.
 
 ## 1. Read the tracker record
 
@@ -110,8 +109,8 @@ The branch predicate is the search result. The arms are:
 - `continue` — no open issue states the same actual behavior. This is the
   default. Leave `duplicate_id` empty and go to step 3.
 
-When the arm is `duplicate`, stop. The next owner is the user, who may run
-`fix-loop` on that id.
+When the arm is `duplicate`, stop. The next owner is the user, who may work
+that id directly.
 
 Done when the arm is chosen and the fields that arm sets are written.
 
@@ -167,7 +166,7 @@ names, not response payloads.
 
 | Ending | `issue_id` | Next owner |
 | --- | --- | --- |
-| `filed` | the id from create, or from the single search after an unclear create | `fix-loop` |
+| `filed` | the id from create, or from the single search after an unclear create | the user |
 | `duplicate` | `duplicate_id` | the user |
 | `tracker-missing` | `none` | `workspace-setup` |
 | `refused` | `none` | the user |
