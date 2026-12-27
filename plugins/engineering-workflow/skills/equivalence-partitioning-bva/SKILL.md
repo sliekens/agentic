@@ -111,11 +111,18 @@ Produce one table per parameter, followed by a combined test case list. Name eac
 - No documentation on behavior when both age and name are invalid simultaneously
 ```
 
+## Output mode
+
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
+
 ## Procedure
 
-While drafting, and again before you publish: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
+While drafting, and again before you deliver: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
 
 1. Understand the method or component being analyzed and confirm the documented (or inferred) valid ranges for each parameter with the user if unclear.
 2. Apply the steps above: partition each parameter, then derive boundary values, then combine into a test case list.
-3. Publish the output to the project's issue tracker. Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, commands, and artifact destination. File one issue titled `Equivalence partitions and boundaries: <artifact name>` whose body is the full output. Search first and extend an existing issue for the same artifact instead of duplicating it. Write a markdown file (suggested default: `docs/analysis/<artifact-name>-ep-bva.md`; confirm the path first) only when the record names repository files as the mechanism. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`; when it has none, give the output in the conversation and ask where it should go.
+3. Give the partitions and test cases in the conversation.
 4. Summarize: how many parameters and test cases were covered, and any gaps flagged (e.g. null handling, multi-parameter invalid combos) that need a product or spec decision.

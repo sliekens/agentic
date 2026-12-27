@@ -2,7 +2,7 @@
 
 Keep one authoritative summary per feature in the map and one authoritative home for its detailed product description. Group summaries under product-area headings, with descriptive titles and stable links to feature references.
 
-Start the map with a short explanation of the product and its readers. Add a short scope note with the covered interfaces and inspected revision. For a long map, add links to the area headings.
+Start the map with a short explanation of the product and its readers. Add a short scope note with the covered interfaces. Do not record a commit, branch, or verification snapshot in the map. For a long map, add links to the area headings.
 
 Keep each summary at a high level: what the feature does and any limitation that materially changes that outcome. Link to a detailed product reference in a separate file. Reuse suitable existing documentation.
 
@@ -16,7 +16,7 @@ Implementation and test inspection support accuracy during research. The referen
 
 ## Example: Pocket Notes map excerpt
 
-This fictional web and CLI notebook illustrates the document layout. Its paths and behavior are illustrative. Replace them with real product descriptions and reference targets. A real map also identifies the inspected revision.
+This fictional web and CLI notebook illustrates the document layout. Its paths and behavior are illustrative. Replace them with real product descriptions and reference targets. A real map describes current capabilities, not a verification snapshot of one working tree.
 
 ```markdown
 # Pocket Notes product map

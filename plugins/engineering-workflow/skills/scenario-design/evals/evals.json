@@ -25,7 +25,7 @@
         "The response does not stack in unrelated techniques (e.g. decision tables, FMEA) for a problem that only has one dimension",
         "A state transition table or equivalent structured artifact covering the 7 states and the fulfillment events is produced",
         "Gaps (undefined or invalid transitions) are flagged explicitly",
-        "The output is written to a markdown file",
+        "The output is given in the conversation, not written to a committed file under docs/",
         "The response does not route this state-machine problem to design-space-exploration"
       ]
     },

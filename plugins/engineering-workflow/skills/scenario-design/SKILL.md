@@ -9,6 +9,11 @@ Activate when the shape of a behavior or scenario-enumeration problem isn't yet 
 
 This skill enumerates behavior and scenarios for a system that already exists or is already specified. Questions about how to build something, which architecture to choose, or which design options remain unexplored belong to `design-space-exploration`.
 
+Give the diagnosis and any combined summary in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue. The technique skill owns the same session-only output rule.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
+
 ## Existing product context
 
 For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product-map.md`). Read the relevant sections, or reuse map context already established in this task. Use its capabilities, user journeys, and limits to frame the problem and select techniques. Pass the relevant map context to the selected skills.
@@ -76,7 +81,7 @@ Proceed after the user confirms. If the user redirects to a different technique,
 
 ### 4. Hand off
 
-Invoke the confirmed technique's skill via the Skill tool (e.g. `decision-tables`, `state-transition-testing`). That skill owns the full application procedure — building the table/graph/matrix, flagging gaps, choosing the output path, and writing the file. Don't re-derive its steps here. While it runs, apply **When the architecture is the obstacle**. An obstacle ends that technique pass.
+Invoke the confirmed technique's skill via the Skill tool (e.g. `decision-tables`, `state-transition-testing`). That skill owns the full application procedure — building the table/graph/matrix, flagging gaps, and giving the result in the conversation. Don't re-derive its steps here. While it runs, apply **When the architecture is the obstacle**. An obstacle ends that technique pass.
 
 If the problem spans multiple dimensions that need different techniques, invoke each skill for its slice of the problem in turn.
 
@@ -85,7 +90,7 @@ If the problem spans multiple dimensions that need different techniques, invoke 
 If only one technique was used, its own summary is sufficient — no extra wrap-up needed.
 
 If multiple techniques were used, add a short combined summary:
-- How the outputs relate (e.g., "the state transition table above covers the workflow; the EP/BVA table in the same issue covers the numeric fields on each transition")
+- How the outputs relate (e.g., "the state transition table above covers the workflow; the EP/BVA table in the same conversation covers the numeric fields on each transition")
 - Total gaps found across both passes
 - Suggested next steps (e.g., "5 of these have no corresponding tests — `/blind-spot-coverage` on `X` would address them")
 

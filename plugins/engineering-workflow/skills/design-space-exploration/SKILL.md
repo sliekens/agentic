@@ -106,11 +106,18 @@ The proposed async cache addresses the resilience requirement but introduces con
 - Does the team have operational experience with distributed caches?
 ```
 
+## Output mode
+
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
+
 ## Procedure
 
-While drafting, and again before you publish: when a chosen design cannot be realized on the current architecture without stacking complexity, and this pass is not already inside `yak-shave`, stop and continue under `yak-shave`.
+While drafting, and again before you deliver: when a chosen design cannot be realized on the current architecture without stacking complexity, and this pass is not already inside `yak-shave`, stop and continue under `yak-shave`.
 
 1. Understand the decision being made and confirm the dimensions with the user — this step benefits most from a quick back-and-forth, since the "right" dimensions are rarely obvious upfront.
 2. Apply the steps above: enumerate values, map known design points, identify unexplored regions, evaluate tradeoffs.
-3. Publish the output to the project's issue tracker. Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, commands, and artifact destination. File one issue titled `Design space: <artifact name>` whose body is the full output. Search first and extend an existing issue for the same artifact instead of duplicating it. Write a markdown file (suggested default: `docs/analysis/<decision-name>-design-space.md`; confirm the path first) only when the record names repository files as the mechanism. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`; when it has none, give the output in the conversation and ask where it should go.
+3. Give the design space in the conversation.
 4. Summarize: the recommendation (if one emerges), and which unexplored region is most worth a follow-up spike.

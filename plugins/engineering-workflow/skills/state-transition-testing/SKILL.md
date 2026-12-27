@@ -147,11 +147,18 @@ Name each derived case with a short semantic phrase for the start state and even
 | Approved approve | approved | approve | ??? | ??? | **GAP: behavior undefined** |
 ```
 
+## Output mode
+
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
+
 ## Procedure
 
-While drafting, and again before you publish: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
+While drafting, and again before you deliver: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
 
 1. Understand the entity being modeled and confirm the state and event lists with the user if either is ambiguous.
 2. Apply the steps above to build the full (state × event) table, then derive test cases.
-3. Publish the output to the project's issue tracker. Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, commands, and artifact destination. File one issue titled `State transitions: <artifact name>` whose body is the full output. Search first and extend an existing issue for the same artifact instead of duplicating it. Write a markdown file (suggested default: `docs/analysis/<artifact-name>-state-transitions.md`; confirm the path first) only when the record names repository files as the mechanism. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`; when it has none, give the output in the conversation and ask where it should go. Include the Mermaid diagram only if it adds value beyond the table.
+3. Give the transition table in the conversation. Include the Mermaid diagram only if it adds value beyond the table.
 4. Summarize: how many gaps, unreachable states, or trap states were found, and what the highest-priority fix is.

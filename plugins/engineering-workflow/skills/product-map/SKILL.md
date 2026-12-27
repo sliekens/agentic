@@ -1,13 +1,13 @@
 ---
 name: product-map
-description: Create or update a product map, feature map, or capability map from an existing implementation. Use when no map exists, when documenting what a program does, or after code changes add, alter, or remove capabilities that an existing map must reflect. Produces current-state documentation that planning can consult; does not propose features or replace product planning.
+description: Create or update a product map, feature map, or capability map from an existing implementation. Use when no map exists, when documenting what a program does, or after code changes add, alter, or remove capabilities that an existing map must reflect. Produces current-state product-capability documentation that planning can consult. Does not record point-in-time working-tree verification snapshots, session findings, or proposed features, and does not replace product planning.
 ---
 
 # Product map
 
 Document what the product can do today, for users, operators, and integrating systems. Write product descriptions at two levels: a high-level map and linked feature references. Keep one authoritative home for each level of detail and derive other views from it. A capability is an observable outcome; a button is an entry point and a class is implementation evidence.
 
-The map describes existing capabilities. Proposed features, priorities, release slices, and acceptance criteria belong in planning documents. Update the map after implementation establishes behavior.
+The map describes existing product capabilities. It is not a point-in-time working-tree verification snapshot, a test-run report, or a session log. Proposed features, priorities, release slices, and acceptance criteria belong in planning documents. Update the map after implementation establishes behavior. Keep research notes and verification evidence in the task response, not in the committed map.
 
 ## Establish the baseline
 
@@ -17,7 +17,7 @@ Link the map from the project's existing documentation index when one exists.
 
 Ground descriptions in concrete implementation, tests, or observations during research. Do not infer support from a dependency, enum member, method name, mock, or aspirational design alone.
 
-For a new map, add a short scope note with the product boundary, intended readers, inspected version or revision, and covered interfaces. Include configuration assumptions only when they affect the mapped capabilities. Follow project documentation conventions; otherwise use `docs/product-map.md`. Default to a short product overview followed by feature sections grouped by product area. Read [Inventory](references/inventory.md) for the layout and an example. Ask only when an unresolved scope or audience choice materially affects the result.
+For a new map, add a short scope note with the product boundary, intended readers, and covered interfaces. Include configuration assumptions only when they affect the mapped capabilities. Do not stamp the map with a commit, branch, or verification snapshot. Follow project documentation conventions; otherwise use `docs/product-map.md`. Default to a short product overview followed by feature sections grouped by product area. Read [Inventory](references/inventory.md) for the layout and an example. Ask only when an unresolved scope or audience choice materially affects the result.
 
 For an update, read the existing map and the relevant implementation changes. Use a diff or supplied change description to locate affected behavior, then check callers, entry points, configuration, and tests in current code. If the change boundary is unknown, inspect the relevant area without implying a whole-product audit.
 

@@ -28,7 +28,7 @@
 
 | Artifact | Destination |
 | --- | --- |
-| Analysis results (decision tables, scenarios, FMEA, state models, design spaces) | <one issue per analysis, or the file path pattern in repository-files mode> |
+| Analysis results (decision tables, scenarios, FMEA, state models, design spaces) | session conversation; graduate durable decisions to `docs/reference/`, `docs/adr/`, or the owning doc bucket; tracked debt goes to `technical-debt-audit` |
 | Technical debt findings | <one issue per finding, added to the debt group> |
 | Conformance and consistency findings (`cross-check`, `realign`) | <one issue per report, with one issue per approved remediation> |
 | Durable current-state documents (product maps, ADRs, runbooks, reference docs) | <repository docs; the tracker holds work, not reference> |

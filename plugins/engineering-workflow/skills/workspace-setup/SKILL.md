@@ -30,7 +30,7 @@ evidence, write the result, and report it as an assumption.
 | Seed | Default workspace path | Used by |
 | --- | --- | --- |
 | [references/VALIDATION.md](references/VALIDATION.md) | the workspace's agent-doc folder, for example `.agents/VALIDATION.md` or `docs/agents/validation.md` | `expand-and-contract` and any change validated against the workspace runbook |
-| [references/ISSUE_TRACKER.md](references/ISSUE_TRACKER.md) | the same folder, for example `.agents/ISSUE_TRACKER.md` or `docs/agents/issue-tracker.md` | `bug-report`, `backlog`, `technical-debt-audit`, `cross-check`, `realign`, `yak-shave`, and every scenario-design technique that publishes its output |
+| [references/ISSUE_TRACKER.md](references/ISSUE_TRACKER.md) | the same folder, for example `.agents/ISSUE_TRACKER.md` or `docs/agents/issue-tracker.md` | `bug-report`, `backlog`, `technical-debt-audit`, `cross-check`, `realign`, and `yak-shave` |
 
 ## Authority boundary
 

@@ -9,10 +9,10 @@ Identify what the problem fundamentally requires before criticizing how the curr
 
 ## Output mode
 
-- For an analysis, review the artifacts and report the split without modifying files.
-- When the user asks to document it, create one canonical current-state complexity map under `docs/`; prefer `<area>-complexity.md` or `<area>-pipeline.md`.
-- Do not create one file per constraint by default. Extract separate constraint documents only when one constraint needs substantial independent evidence or operational guidance.
-- Do not turn accidental findings into debt files unless the user requests a debt audit. Use `technical-debt-audit` for that workflow and link the outputs.
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
 
 ## Procedure
 
@@ -112,7 +112,7 @@ Return the class, the inherent invariants, and the accidental parts. Do not desi
 
 A sound architecture takes a local fix or simplification on that boundary. `yak-shave` chooses the capability set and the interface when the architecture is unsound, or when the goal needs a capability the structure cannot hold. `expand-and-contract` then builds that interface. Any other skill about to change structure reads this section first and follows the same split.
 
-## Canonical document shape
+## Conversation shape
 
 ```markdown
 # <Area> complexity map
