@@ -109,8 +109,8 @@ agentic/
     │       ├── workspace-setup/
     │       │   ├── SKILL.md
     │       │   └── references/
-    │       │       ├── ISSUE_TRACKER.md
-    │       │       └── VALIDATION.md
+    │       │       ├── issue_tracker.md
+    │       │       └── validation.md
     │       └── yak-shave/
     │           └── SKILL.md
     ├── synouser/

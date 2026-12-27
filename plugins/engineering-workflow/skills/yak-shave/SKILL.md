@@ -49,7 +49,7 @@ Retiring a capability that drops an inherent invariant is not valid. Move that i
 
 Show the table and wait. The user confirms or edits the set.
 
-Publish the sniff and the confirmed set to the issue tracker. Read the workspace issue-tracker record (`ISSUE_TRACKER.md` by default) for the mechanism. File one issue titled `Yak shave: <boundary>`, or extend the open issue for that boundary. Write `docs/analysis/<boundary>-yak-shave.md` only when the record names repository files. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`. When it has none, keep the table in the conversation and ask where it should go.
+Publish the sniff and the confirmed set to the issue tracker. Read the workspace issue-tracker record (`.agents/issue_tracker.md` by default) for the mechanism. File one issue titled `Yak shave: <boundary>`, or extend the open issue for that boundary. Do not write an ephemeral yak-shave file under `docs/`. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`. When it has none, keep the table in the conversation and ask where it should go.
 
 Done when the user has confirmed the set and the issue holds that set.
 

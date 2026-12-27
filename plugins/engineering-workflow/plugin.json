@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engineering-workflow",
   "description": "Engineering skills for backlog triage, bug reports, workspace setup with runbook-driven validation, repository documentation (architecture, plain-language writing, and product mapping), build-failure diagnosis, complexity, consistency and conformance analysis, test design, scenario analysis, technical debt reviews, parallel change, yak-shave planning, whole-codebase untangling, and capturing an unowned practice as a skill built from a catalog of primitives.",
-  "version": "4.0.0",
+  "version": "3.0.0",
   "author": {
     "name": "Steven Liekens",
     "email": "hey@stevenliekens.be"

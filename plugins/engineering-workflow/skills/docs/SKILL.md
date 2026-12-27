@@ -1,7 +1,7 @@
 ---
 name: docs
 description: >-
-  Serve as the entry point for repository documentation questions, writing, plain-language style review, product capability mapping, and layout audits. Load modular playbooks from references/ (architecture, STE writing, and product mapping) to place docs under .agents/ and docs/, enforce lower_snake_case.md naming and 2-hop AGENTS.md reachability, apply ASD-STE100 prose rules to docs, build or update docs/product_map.md and docs/features/, and install repo-native doc-graph tests. Use whenever answering documentation questions, writing or editing docs, reviewing doc prose, creating a product map, graduating analysis notes, or reorganizing repo docs. Hand off workflow seed installation and open-work tracker migration to workspace-setup, doc-versus-code conformance checks to cross-check, session-only complexity analysis to analyze-complexity, and structural code debt filing to technical-debt-audit.
+  Serve as the entry point for repository documentation questions, writing, plain-language style review, product capability mapping, and layout audits. Load references/ playbooks to place docs under .agents/ and docs/, enforce lower_snake_case.md naming and 2-hop AGENTS.md reachability, apply ASD-STE100 prose rules, update docs/product_map.md and docs/features/, and run repo-native doc-graph tests. Use when answering documentation questions, writing or editing docs, reviewing doc prose, creating a product map, graduating analysis notes, or reorganizing repo docs. Hand off workflow seed installation to workspace-setup, post-session compounding to compound, doc-versus-code checks to cross-check, session-only complexity analysis to analyze-complexity, and structural debt filing to technical-debt-audit. Root README.md stays a project overview; edit it only after explicit confirmation of the exact plan.
 ---
 
 # Docs
@@ -10,15 +10,15 @@ Entry point for all repository documentation questions, writing, style review, p
 
 ## Authority boundary
 
-- Invoking `docs`, or asking any documentation question, edit, style review, product map update, or layout audit, authorizes reading workspace files and `references/*.md`, answering doc questions, reviewing doc prose, writing or updating docs and indexes under `.agents/` and `docs/`, keeping `AGENTS.md` as a lean navigation map, and installing or running a repo-native graph test.
-- Moving, renaming, or deleting existing files, graduating and deleting analysis files, or installing a new test file requires explicit user confirmation after showing the exact plan.
+- Invoking `docs`, or asking any documentation question, edit, style review, product map update, or layout audit, authorizes reading workspace files and `references/*.md`, answering doc questions, reviewing doc prose, writing or updating docs and indexes under `.agents/` and `docs/`, keeping `AGENTS.md` as a lean navigation map, and running a repo-native graph test.
+- Moving, renaming, or deleting existing files, graduating and deleting analysis files, installing a new test file, editing a migration source such as a package or source `README.md`, or repairing a broken link in a file outside the default write set (such as root `README.md`, `CONTRIBUTING.md`, or a source file) requires explicit user confirmation after showing the exact plan.
 - It does not authorize committing, pushing, modifying product code, weakening existing tests, adding new runtimes (Python, Node, or Bash) solely to check docs, or performing a neighbor skill's job.
 
 ## Standing rules
 
-- **Allowed write set:** `.agents/` (outside `skills/`), `docs/`, `AGENTS.md`, and the repo-native graph test file (when installing or fixing it).
+- **Allowed write set:** `.agents/` (outside `skills/`), `docs/`, `AGENTS.md`, and the repo-native graph test file (when installing or fixing it). After explicit user confirmation of the exact plan, the write set also includes migration sources such as package or source `README.md` files, and broken-link repairs in files outside those roots such as root `README.md`, `CONTRIBUTING.md`, or source files.
 - **References index:** load only the reference file(s) the task needs:
-  - [Architecture](references/architecture.md) — `.agents/` versus `docs/` boundary, closed `docs/` buckets, `lower_snake_case.md` naming, 2-hop `AGENTS.md` reachability, graduation rules, subdirectory `README.md` policy, and repo-native graph test specification.
+  - [Architecture](references/architecture.md) — `.agents/` versus `docs/` boundary, common `docs/` buckets, `lower_snake_case.md` naming, 2-hop `AGENTS.md` reachability, graduation rules, subdirectory `README.md` policy, and repo-native graph test specification.
   - [STE Writing](references/ste_writing.md) — ASD-STE100 plain-language rules for docs (`strict` and `STE-flavored` modes, `write`/`rewrite`/`review`, and the 2-pass checklist), with [recurring errors](references/ste_recurring_errors.md).
   - [Product Map](references/product_map.md) — discovering and substantiating current product capabilities into `docs/product_map.md` and `docs/features/*.md`, plus optional supporting views under `references/product_map/`.
 - **Core invariants:**
@@ -31,7 +31,7 @@ Entry point for all repository documentation questions, writing, style review, p
 - **Definition of done:**
   - For a handoff: name the owning neighbor skill and stop.
   - For an answer or review: deliver the answer or `Rule | Original | Simplified` table citing read paths and loaded references, with zero file edits.
-  - For a write, product map update, or reorganization: deliverables exist in the allowed write set, the 5 graph invariants pass (`oracle_result: pass`), and modified prose passes the STE Layer 1 checklist.
+  - For a write, product map update, or reorganization: deliverables exist in the allowed write set, the 5 graph invariants pass (`oracle_result: pass`), and modified prose passes the STE checklist.
 
 ## Guardrails
 
@@ -41,8 +41,8 @@ Check every proposed write, move, rename, or delete before it runs:
 - **Block loose root prose:** block writing prose files directly at `docs/` root outside `domain.md`, `product_map.md`, `architecture.md`, and `observability.md`.
 - **Block non-snake-case names:** block creating or renaming files in `.agents/` (outside `skills/`) or `docs/` that fail `^[a-z0-9_]+\.md$`, except tool-locked `AGENTS.md`, `README.md`, and `SKILL.md`.
 - **Block committed ephemeral analysis:** block creating point-in-time analysis, FMEA, scenario, slice-spec, or complexity-map files under `docs/`.
-- **Block out-of-scope edits:** block edits outside the allowed write set, including product code and unrelated test files.
-- **Block unconfirmed structural mutations:** block moving, renaming, or deleting existing files, graduating and deleting analysis files, or installing a new test file without explicit confirmation of the exact proposal.
+- **Block out-of-scope edits:** block edits outside the allowed write set, including product code and unrelated test files, unless the user has confirmed the exact plan for a migration-source edit or a broken-link repair.
+- **Block unconfirmed structural mutations:** block moving, renaming, or deleting existing files, graduating and deleting analysis files, installing a new test file, editing a migration source, or repairing a broken link outside the default write set without explicit confirmation of the exact proposal.
 
 When a guardrail rewrites a proposed path (for example normalizing a new filename to `lower_snake_case.md`), replace the proposal before confirmation or execution. When a guardrail blocks an action, stop as `refused` and cite the exact guardrail rule. Do not retry a blocked class with varied arguments.
 
@@ -91,6 +91,7 @@ Classify `request_kind` from this closed set, applying the criteria in order:
    - `cross-check`: comparing a document against code or another artifact for drift or conformance.
    - `analyze-complexity`: running a session-only inherent-versus-accidental complexity analysis.
    - `technical-debt-audit`: identifying and filing structural code debt in the issue tracker.
+   - `compound`: post-session instruction or skill compounding.
 2. `answer` — the user asks a read-only documentation question (where a doc belongs, how layout or naming works, what docs cover a topic) or asks for a prose style review table without editing files.
 3. `place` — the user asks to write, add, update, or rewrite one document, graduate durable invariants from a session analysis, or create or update the product map (`docs/product_map.md` and `docs/features/`).
 4. `reorganize` — the user asks to audit or reorganize `.agents/` and `docs/`, migrate filenames to `lower_snake_case.md`, graduate and delete `docs/analysis/`, or install a repo-native graph test.
@@ -103,9 +104,9 @@ Select and read the matching reference file(s) fresh from disk into `references_
 - Read [references/ste_writing.md](references/ste_writing.md) for any doc writing, rewriting, or prose review task (and [references/ste_recurring_errors.md](references/ste_recurring_errors.md) in `strict` mode).
 - Read [references/product_map.md](references/product_map.md) for creating, updating, or reconciling a product, feature, or capability map.
 
-When `request_kind` is `place` or `reorganize`, classify each in-scope document into one closed bucket from `references/architecture.md` and record `{path, bucket, target_path}` in `classification`:
+When `request_kind` is `place` or `reorganize`, classify each in-scope document into one bucket from `references/architecture.md` and record `{path, bucket, target_path}` in `classification`:
 
-`agent_guideline`, `domain`, `feature`, `reference`, `observability`, `adr`, `runbook`, `ephemeral_work`, `subdir_readme`.
+`agent_guideline`, `domain`, `feature`, `reference`, `observability`, `adr`, `runbook`, `other_bucket`, `ephemeral_work`, `subdir_readme`.
 
 Quote the exact bucket identifier for every item.
 
@@ -147,7 +148,7 @@ Leave `changed_paths` empty, set `stop_reason` to `done`, and go to step 5.
    - Graduate durable facts from `ephemeral_work` into target long-lived docs and locked choices into `docs/adr/` before deleting the ephemeral file.
    - Move and rename files to `lower_snake_case.md` in their canonical buckets.
    - Update bucket indexes and keep `AGENTS.md` as a lean hop-0 navigation map.
-   - Repair all relative links across `.agents/`, `docs/`, and `AGENTS.md`.
+   - Repair all relative links across `.agents/`, `docs/`, and `AGENTS.md`, and repair confirmed broken links in files outside those roots.
    - Install the repo-native graph test specified in [references/architecture.md](references/architecture.md) using the repository's existing test runner (skip and record `no_test_suite` when `test_runner` is `none`).
    - Remove any temporary scaffolding; leave zero temp scripts or draft files behind.
    - Record all modified, created, and deleted paths in `changed_paths`.
@@ -165,12 +166,12 @@ Run verification after `place` or `reorganize`:
    - When `test_runner` is `none` (or no graph test is installed yet during a single-doc `place`), run the 5 mechanical checks from [references/architecture.md](references/architecture.md) directly against the filesystem:
      1. Every relative markdown link resolves to an existing file.
      2. Every markdown file in `.agents/` (outside `skills/`) and `docs/` matches `^[a-z0-9_]+\.md$` (excluding `AGENTS.md`, `README.md`, `SKILL.md`).
-     3. Only closed buckets exist under `docs/`, and `docs/` root holds only `domain.md` and top-level indexes (`product_map.md`, `architecture.md`, `observability.md`).
+     3. `docs/` root holds only `domain.md` and hop-1 indexes, common buckets and any additional domain-appropriate bucket directories are allowed, and no loose prose files sit at `docs/` root.
      4. Breadth-first traversal from `AGENTS.md` reaches every `.agents/` (outside `skills/`) and `docs/` markdown file in at most 2 hops with zero orphans.
      5. Zero executable scripts exist under `docs/`.
    - Record the exact command or check summary, failing output lines (if any), and `oracle_result` in `{pass, fail, flake_or_infra}`.
    - Never weaken any of the 5 invariants or existing test assertions to make the oracle pass.
-2. **Prose check:** when documentation prose changed, run the 2-pass manual Layer 1 checklist from [references/ste_writing.md](references/ste_writing.md) over the changed prose and fix any violations.
+2. **Prose check:** when documentation prose changed, run the 2-pass manual STE checklist from [references/ste_writing.md](references/ste_writing.md) over the changed prose and fix any violations.
 3. **Bounded repair loop:** when `oracle_result` is `fail`, revise only the failing links, filenames, index entries, or graph-test bugs named by the oracle output, append modified paths to `changed_paths`, and re-run step 1.
    - Progress signal: count of failing invariant violations decreases.
    - Budget: at most 2 repair passes.

@@ -42,7 +42,7 @@ When the solution involves splitting a class, ask whether the seams need interfa
 
 ## Step 4 — Record the debt
 
-Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, the commands, and the `Grouping` entry for technical debt. When no record exists and the project has an issue tracker, use that tracker, create or pick one group for debt, and suggest `/workspace-setup`. Use the repository-files path below only when the record names it.
+Read the workspace's issue-tracker record (`.agents/issue_tracker.md` by default; the agent instructions link it) for the mechanism, the commands, and the `Grouping` entry for technical debt. When no record exists and the project has an issue tracker, use that tracker, create or pick one group for debt, and suggest `/workspace-setup`. Use the repository-files path below only when the record names it.
 
 ### Issue tracker (default)
 
@@ -84,19 +84,19 @@ Cross-reference liberally. If fixing issue A is a prerequisite for fixing issue 
 
 ### Repository files (only when the record names this mechanism)
 
-Create or update `docs/technical-debt.md` as a table, one row per issue, concise enough to scan in 30 seconds:
+Create or update `docs/technical_debt.md` as a table, one row per issue, concise enough to scan in 30 seconds:
 
 ```markdown
 # Technical debt index
 
-| Item             | File                              | Area           | Summary                                  |
-| ---------------- | --------------------------------- | -------------- | ---------------------------------------- |
-| Short issue name | [slug.md](technical-debt/slug.md) | Module / layer | One-line description of the core problem |
+| Item             | File                                | Area           | Summary                                  |
+| ---------------- | ----------------------------------- | -------------- | ---------------------------------------- |
+| Short issue name | [slug.md](technical_debt/slug.md) | Module / layer | One-line description of the core problem |
 ```
 
 If the index already exists, add new rows; don't overwrite existing ones unless they're stale.
 
-Create `docs/technical-debt/<slug>.md` for each issue, with a short kebab-case slug that names the problem (for example `god-class.md`, `polling-ipc.md`, `shared-state-lifetime.md`). Each file uses the issue body structure above, headed by `# [Issue name]`, with relative markdown links under `Related debt`. Point the agent instructions at `docs/technical-debt.md` the same way.
+Create `docs/technical_debt/<slug>.md` for each issue, with a short `lower_snake_case` slug that names the problem (for example `god_class.md`, `polling_ipc.md`, `shared_state_lifetime.md`). Each file uses the issue body structure above, headed by `# [Issue name]`, with relative markdown links under `Related debt`. Point the agent instructions at `docs/technical_debt.md` the same way.
 
 ## Step 5 — Confirm with the user
 

@@ -1,4 +1,4 @@
-# ISSUE_TRACKER.md
+# issue_tracker.md
 
 <purpose: where this workspace tracks issues and the work artifacts that become issues, and how skills reach it. State that skills read this file before they publish anything.>
 

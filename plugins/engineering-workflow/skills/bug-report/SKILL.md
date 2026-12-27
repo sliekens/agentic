@@ -84,7 +84,7 @@ is real. Confirm the defect when working the issue.
 
 ## 1. Read the tracker record
 
-Read `ISSUE_TRACKER.md` from the workspace's agent-doc folder. Take
+Read `.agents/issue_tracker.md` from the workspace. Take
 `search_op` from **List and search** and `create_op` from **Create**. Store
 the path.
 

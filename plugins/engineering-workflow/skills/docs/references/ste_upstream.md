@@ -24,8 +24,8 @@ Applied to `ste_writing.md` and `ste_recurring_errors.md`:
 
 - Moved from standalone `ste-writing` into `docs/references/` as a documentation playbook.
 - Rescoped to repository documentation only (READMEs, reference docs, feature docs, domain docs, ADRs, runbooks, release notes, error and safety text, and tool descriptions).
-- Removed Layer 2 (ADHD chat reply shape) and removed chat replies, PR descriptions, commit messages, and task trackers from scope.
-- Removed upstream linter instructions (`ste-lint.py`) and kept the 2-pass manual Layer 1 checklist.
+- Removed Layer 2 (chat reply shape) and removed chat replies, PR descriptions, commit messages, and task trackers from scope.
+- Removed upstream linter instructions (`ste-lint.py`) and kept the 2-pass manual STE checklist.
 - Dropped the numeric `#` index column from `ste_recurring_errors.md` so tables use only semantic headers.
 
 ## Refreshing

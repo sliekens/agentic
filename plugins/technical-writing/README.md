@@ -4,7 +4,7 @@
 
 ## Migration
 
-Install `engineering-workflow` and uninstall `technical-writing`. The skill keeps the name `ste-writing`, so anything that invokes it continues to work once the new plugin is installed. Its upstream MIT license and pinned source attribution moved with it.
+Install `engineering-workflow` and uninstall `technical-writing`. STE writing rules now live in the `docs` skill inside `engineering-workflow`. Its upstream MIT license and pinned source attribution moved with that reference.
 
 ## Skills
 

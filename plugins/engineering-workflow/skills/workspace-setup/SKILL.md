@@ -1,6 +1,6 @@
 ---
 name: workspace-setup
-description: Install and fit the workspace files that engineering-workflow skills depend on — the validation runbook (VALIDATION.md, including PR vs. direct-push integration) and the issue-tracker record (ISSUE_TRACKER.md) — from bundled seeds, workspace exploration, and a few easy-to-answer questions. Recommends an issue tracker from evidence (such as the git remote), records the choice, and migrates open work from committed markdown into that tracker (deleting migrated files unless repository files were chosen). Use when the user runs /workspace-setup, asks to set up or bootstrap the workflow, asks to move TODO, plan, or debt docs into the issue tracker, or when `expand-and-contract`, `bug-report`, or `backlog` finds its workspace file missing. Re-running updates an existing install without overwriting it. Do not use for personal collaboration preferences (`operator-setup`), or for broader repository documentation layout, naming, and graph audits (`docs`).
+description: Install and fit the workspace files that engineering-workflow skills depend on — the validation runbook (validation.md, including PR vs. direct-push integration) and the issue-tracker record (issue_tracker.md) — from bundled seeds, workspace exploration, and a few easy-to-answer questions. Recommends an issue tracker from evidence (such as the git remote), records the choice, and migrates open work from committed markdown into that tracker (deleting migrated files unless repository files were chosen). Use when the user runs /workspace-setup, asks to set up or bootstrap the workflow, asks to move TODO, plan, or debt docs into the issue tracker, or when `expand-and-contract`, `bug-report`, or `backlog` finds its workspace file missing. Re-running updates an existing install without overwriting it. Do not use for personal collaboration preferences (`operator-setup`), or for broader repository documentation layout, naming, and graph audits (`docs`).
 ---
 
 # Workspace Setup
@@ -29,8 +29,8 @@ evidence, write the result, and report it as an assumption.
 
 | Seed | Default workspace path | Used by |
 | --- | --- | --- |
-| [references/VALIDATION.md](references/VALIDATION.md) | the workspace's agent-doc folder, for example `.agents/VALIDATION.md` or `docs/agents/validation.md` | `expand-and-contract` and any change validated against the workspace runbook |
-| [references/ISSUE_TRACKER.md](references/ISSUE_TRACKER.md) | the same folder, for example `.agents/ISSUE_TRACKER.md` or `docs/agents/issue-tracker.md` | `bug-report`, `backlog`, `technical-debt-audit`, `cross-check`, `realign`, and `yak-shave` |
+| [references/validation.md](references/validation.md) | `.agents/validation.md` | `expand-and-contract` and any change validated against the workspace runbook |
+| [references/issue_tracker.md](references/issue_tracker.md) | `.agents/issue_tracker.md` | `bug-report`, `backlog`, `technical-debt-audit`, `cross-check`, `realign`, and `yak-shave` |
 
 ## Authority boundary
 
@@ -52,15 +52,15 @@ evidence, write the result, and report it as an assumption.
 ## 1. Locate
 
 Find the workspace root and its agent instructions. Find where agent-facing
-docs live (`.agents/`, `docs/agents/`, or files linked from the instructions),
-and follow the existing naming style. When no style is set yet, follow `docs`
-for `.agents/` placement and `lower_snake_case.md` naming, and hand broader
-documentation layout or reorganization to `docs`.
+docs live (`.agents/`, or files linked from the instructions). Install and
+name the seeds as `.agents/validation.md` and `.agents/issue_tracker.md`.
+Follow `docs` for `.agents/` placement and `lower_snake_case.md` naming, and
+hand broader documentation layout or reorganization to `docs`.
 
 For each seed, check whether the workspace already has it, under the default
 name or another one (for example a testing guide that already lists
-per-change checks, or an `issue-tracker.md` that already says how to operate the
-tracker).
+per-change checks, or an existing issue-tracker record that already says how
+to operate the tracker).
 
 Done when each seed has a target path and an install mode: **new**, **update**
 (the file exists), or **merge** (the content exists elsewhere under another
@@ -68,7 +68,7 @@ name).
 
 ## 2. Explore
 
-Collect the facts each seed needs. For VALIDATION.md:
+Collect the facts each seed needs. For validation.md:
 
 - **completion gate:** build, lint, and format commands from the agent
   instructions, the README, package scripts, the Makefile or task runner, and
@@ -89,7 +89,7 @@ Collect the facts each seed needs. For VALIDATION.md:
 - **gaps:** anything the evidence shows is not validated (for example test
   suites that exist but that CI does not run).
 
-For ISSUE_TRACKER.md:
+For issue_tracker.md:
 
 - **candidate trackers:** the host of each git remote and whether it offers
   issues (GitHub, GitLab, Gitea, Forgejo, Azure DevOps); a forge CLI that is
@@ -136,7 +136,7 @@ question always passes.
 ## 4. Install
 
 - **new:** copy the seed and replace every placeholder with a workspace fact.
-  For VALIDATION.md:
+  For validation.md:
   - the purpose line says that validation depends on the change, that a reader
     runs every entry whose trigger matches, and that entries record reusable
     checks, not the steps run for one change;
@@ -146,7 +146,7 @@ question always passes.
   - list each gap from step 2 under `Known gaps`, or leave the section with no
     items when there are none.
 
-  For ISSUE_TRACKER.md:
+  For issue_tracker.md:
   - record the mechanism the user chose, its location, tool, and the basis for
     the choice;
   - fill `Operations` with commands checked in step 2, not commands from

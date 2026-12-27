@@ -564,7 +564,7 @@ def reject_sequential_feature_ids() -> list[str]:
 
     Skip gitignored paths, symlinks, and non-regular files. Product maps use
     descriptive reference paths. See
-    plugins/engineering-workflow/skills/product-map/SKILL.md.
+    plugins/engineering-workflow/skills/docs/references/product_map.md.
     """
     files, errors = iter_scannable_text_files()
     for path, text in files:
@@ -573,7 +573,7 @@ def reject_sequential_feature_ids() -> list[str]:
                 errors.append(
                     f"{path.relative_to(ROOT)}:{lineno}: sequential feature identifier "
                     f"{match.group(0)!r}. Use a descriptive reference path such as "
-                    "features/search-notes.md"
+                    "features/search_notes.md"
                 )
     return errors
 
