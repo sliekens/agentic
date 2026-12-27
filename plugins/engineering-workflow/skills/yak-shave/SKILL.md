@@ -30,7 +30,7 @@ Done when the class is named, the inherent invariants are named, and the reason 
 
 ## 2. Inventory
 
-Read the product map for this boundary. When the map is missing or stale for the boundary, create or update it with `product-map`. Map the boundary, not the whole product.
+Read the product map for this boundary. When the map is missing or stale for the boundary, create or update it with `docs` (product map). Map the boundary, not the whole product.
 
 The map records current behavior only. Retain, retire, and introduce stay out of it.
 
@@ -42,7 +42,7 @@ Assign one disposition to each capability, and introduce any capability the goal
 
 | Reference | Capability | Disposition | Why |
 | --- | --- | --- | --- |
-| `features/create-note.md` | Create note | retain or retire | The reason, tied to an inherent invariant or to the goal |
+| `features/create_note.md` | Create note | retain or retire | The reason, tied to an inherent invariant or to the goal |
 | new | Capability the map lacks | introduce | Why the goal needs it, and why the current structure cannot hold it |
 
 Retiring a capability that drops an inherent invariant is not valid. Move that invariant onto a retained or introduced capability.

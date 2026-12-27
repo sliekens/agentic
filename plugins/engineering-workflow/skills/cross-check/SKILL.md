@@ -1,6 +1,6 @@
 ---
 name: cross-check
-description: Compare two representations of one subject — design and implementation, specification and analysis, reference architecture and code, API documentation and handlers, threat model and deployed controls — on a grid of subject units against comparison facets, classify every cell as agreement, refinement, divergence, or a one-sided gap, and propose a remediation for each discrepancy. Use when the user asks whether the code matches the design, whether a document still describes reality, where two artifacts have drifted apart, or wants a conformance or traceability matrix between a reference and its realization. Do not use for inconsistency among several implementations of one pattern inside a single codebase (`realign`), for single-sided current-state documentation with no reference artifact (`product-map`), or for a structural-problem inventory that needs no second side (`technical-debt-audit`).
+description: Compare two representations of one subject — design and implementation, specification and analysis, reference architecture and code, API documentation and handlers, threat model and deployed controls — on a grid of subject units against comparison facets, classify every cell as agreement, refinement, divergence, or a one-sided gap, and propose a remediation for each discrepancy. Use when the user asks whether the code matches the design, whether a document still describes reality, where two artifacts have drifted apart, or wants a conformance or traceability matrix between a reference and its realization. Do not use for inconsistency among several implementations of one pattern inside a single codebase (`realign`), for single-sided current-state documentation with no reference artifact (`docs`), or for a structural-problem inventory that needs no second side (`technical-debt-audit`).
 ---
 
 # Cross-check
@@ -130,7 +130,7 @@ Report which units and facets were inspected and which were not, which cells are
 ## Relationship to adjacent skills
 
 - Use `realign` when the inconsistency is among several implementations of one pattern inside one codebase and there is no second artifact to compare against.
-- Use `product-map` to build a current-state side when only the implementation exists; its feature names and reference paths make good rows for the grid.
+- Use `docs` (product map) to build a current-state side when only the implementation exists; its feature names and reference paths make good rows for the grid.
 - Use `analyze-complexity` when the divergence is that the implementation is far more complicated than its design, and the real question is how much of that is unavoidable.
 - Use `technical-debt-audit` when implementation-side remediations are large enough to track as debt instead of fixing now.
 - Use `design-space-exploration` when the conclusion is that neither side describes the right design.

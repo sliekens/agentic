@@ -1,6 +1,6 @@
 ---
 name: workspace-setup
-description: Install and fit the workspace files that engineering-workflow skills depend on — the validation runbook (VALIDATION.md, including PR vs. direct-push integration) and the issue-tracker record (ISSUE_TRACKER.md) — from bundled seeds, workspace exploration, and a few easy-to-answer questions. Recommends an issue tracker from evidence (such as the git remote), records the choice, and migrates open work from committed markdown into that tracker (deleting migrated files unless repository files were chosen). Use when the user runs /workspace-setup, asks to set up or bootstrap the workflow, asks to move TODO, plan, or debt docs into the issue tracker, or when `expand-and-contract`, `bug-report`, or `backlog` finds its workspace file missing. Re-running updates an existing install without overwriting it. Do not use for personal collaboration preferences (`operator-setup`).
+description: Install and fit the workspace files that engineering-workflow skills depend on — the validation runbook (VALIDATION.md, including PR vs. direct-push integration) and the issue-tracker record (ISSUE_TRACKER.md) — from bundled seeds, workspace exploration, and a few easy-to-answer questions. Recommends an issue tracker from evidence (such as the git remote), records the choice, and migrates open work from committed markdown into that tracker (deleting migrated files unless repository files were chosen). Use when the user runs /workspace-setup, asks to set up or bootstrap the workflow, asks to move TODO, plan, or debt docs into the issue tracker, or when `expand-and-contract`, `bug-report`, or `backlog` finds its workspace file missing. Re-running updates an existing install without overwriting it. Do not use for personal collaboration preferences (`operator-setup`), or for broader repository documentation layout, naming, and graph audits (`docs`).
 ---
 
 # Workspace Setup
@@ -53,7 +53,9 @@ evidence, write the result, and report it as an assumption.
 
 Find the workspace root and its agent instructions. Find where agent-facing
 docs live (`.agents/`, `docs/agents/`, or files linked from the instructions),
-and follow the existing naming style.
+and follow the existing naming style. When no style is set yet, follow `docs`
+for `.agents/` placement and `lower_snake_case.md` naming, and hand broader
+documentation layout or reorganization to `docs`.
 
 For each seed, check whether the workspace already has it, under the default
 name or another one (for example a testing guide that already lists

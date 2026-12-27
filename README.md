@@ -69,6 +69,15 @@ agentic/
     │       │   └── SKILL.md
     │       ├── design-space-exploration/
     │       │   └── SKILL.md
+    │       ├── docs/
+    │       │   ├── SKILL.md
+    │       │   └── references/
+    │       │       ├── architecture.md
+    │       │       ├── product_map.md
+    │       │       ├── ste_license
+    │       │       ├── ste_recurring_errors.md
+    │       │       ├── ste_upstream.md
+    │       │       └── ste_writing.md
     │       ├── duh/
     │       │   └── SKILL.md
     │       ├── equivalence-partitioning-bva/
@@ -81,14 +90,6 @@ agentic/
     │       │   └── SKILL.md
     │       ├── operator-setup/
     │       │   └── SKILL.md
-    │       ├── product-map/
-    │       │   ├── SKILL.md
-    │       │   └── references/
-    │       │       ├── inventory.md
-    │       │       ├── journeys.md
-    │       │       ├── matrix.md
-    │       │       ├── tree.md
-    │       │       └── visual-chart.md
     │       ├── realign/
     │       │   └── SKILL.md
     │       ├── reframe/
@@ -99,12 +100,6 @@ agentic/
     │       │   └── SKILL.md
     │       ├── state-transition-testing/
     │       │   └── SKILL.md
-    │       ├── ste-writing/
-    │       │   ├── SKILL.md
-    │       │   ├── LICENSE
-    │       │   ├── UPSTREAM.md
-    │       │   └── references/
-    │       │       └── ste-recurring-errors.md
     │       ├── technical-debt-audit/
     │       │   └── SKILL.md
     │       ├── untangle-codebase/

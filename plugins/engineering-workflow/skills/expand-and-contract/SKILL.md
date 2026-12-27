@@ -74,6 +74,6 @@ Done when nothing in the codebase references the old structure, the destructive 
 
 Each slice uses this section. Run every entry in the repository validation runbook (`VALIDATION.md`) whose trigger matches the files and behavior the slice touches, plus the completion gate. Land the slice as that runbook's `Integration` section says. Comment the slice and the next checkpoint on the issue. Leave the issue open while a checkpoint is unmet.
 
-When the change came from `yak-shave`, update the product map with `product-map` after Contract, so the map matches the new current behavior.
+When the change came from `yak-shave`, update the product map with `docs` after Contract, so the map matches the new current behavior.
 
 Done for a slice when the planned checks pass and the slice has landed, or its pull request waits on a merge. Done for the skill when Contract meets its done line and no checkpoint is still open.

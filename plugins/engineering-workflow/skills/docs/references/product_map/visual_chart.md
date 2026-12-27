@@ -25,10 +25,10 @@ flowchart LR
 
 Text fallback:
 
-- Capture: [Create note](features/create-note.md).
-- Organize: [Tag note](features/tag-note.md).
-- Retrieve: [Search notes](features/search-notes.md).
-- Portability: [Export Markdown](features/export-markdown.md).
-- Recovery: [Restore deleted note](features/restore-deleted-note.md).
+- Capture: [Create note](features/create_note.md).
+- Organize: [Tag note](features/tag_note.md).
+- Retrieve: [Search notes](features/search_notes.md).
+- Portability: [Export Markdown](features/export_markdown.md).
+- Recovery: [Restore deleted note](features/restore_deleted_note.md).
 
 Keep detailed product behavior in the linked feature references. Plain edges express containment, not execution order or dependencies. Check that node IDs are unique, feature references resolve, and every node is reachable from the product root. If the chart claims complete coverage, compare its feature references with the inventory. Render locally when supported to check layout and visible connections; graph connectivity checks alone do not establish rendering quality. Do not upload private product content to a diagram service for validation.
