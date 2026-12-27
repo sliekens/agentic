@@ -1,4 +1,4 @@
-# VALIDATION.md
+# validation.md
 
 Which checks prove a change works depends on the change. Run every entry whose trigger matches the change. Entries record reusable checks, not the steps run for one change.
 
