@@ -42,8 +42,9 @@ OPAQUE_SKILL_ID_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bItem\s+\d+\b"), "opaque item identifier"),
     (re.compile(r"\bDesign\s+[A-Z]\b"), "opaque design identifier"),
     (re.compile(r"\bRegion\s+[A-Z]\b"), "opaque region identifier"),
-    (re.compile(r"\|\s*(?:ID|#)\s*\|", re.IGNORECASE), "opaque ID or # table header"),
 )
+TABLE_DELIMITER_CELL = re.compile(r"^:?-+:?$")
+OPAQUE_TABLE_HEADER_CELL = re.compile(r"^(?:ID|#)$", re.IGNORECASE)
 SKIP_SCAN_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".mypy_cache"}
 BLOCK_SCALAR_PATTERN = re.compile(
     r"^(?P<style>[>|])(?:(?P<indent1>[1-9])(?P<chomp1>[-+]?)|(?P<chomp2>[-+]?)(?P<indent2>[1-9]?))(?:\s+#.*)?$"
@@ -577,25 +578,71 @@ def reject_sequential_feature_ids() -> list[str]:
     return errors
 
 
+def split_markdown_table_cells(line: str) -> list[str] | None:
+    """Split a Markdown table row into cells, with or without outer pipes."""
+    stripped = line.strip()
+    if "|" not in stripped:
+        return None
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        stripped = stripped[:-1]
+    return [cell.strip() for cell in stripped.split("|")]
+
+
+def is_markdown_table_delimiter_row(line: str) -> bool:
+    cells = split_markdown_table_cells(line)
+    return bool(cells) and all(TABLE_DELIMITER_CELL.fullmatch(cell) for cell in cells)
+
+
+def opaque_markdown_table_header_cells(header_line: str, next_line: str) -> list[str]:
+    """Return opaque header cells when next_line is a Markdown table delimiter."""
+    header_cells = split_markdown_table_cells(header_line)
+    delimiter_cells = split_markdown_table_cells(next_line)
+    if (
+        not header_cells
+        or not delimiter_cells
+        or len(header_cells) != len(delimiter_cells)
+        or not is_markdown_table_delimiter_row(next_line)
+    ):
+        return []
+    return [cell for cell in header_cells if OPAQUE_TABLE_HEADER_CELL.fullmatch(cell)]
+
+
+def opaque_skill_id_findings(text: str) -> list[tuple[int, str, str]]:
+    """Return (lineno, label, match) findings for opaque IDs in skill text."""
+    findings: list[tuple[int, str, str]] = []
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        lineno = index + 1
+        for pattern, label in OPAQUE_SKILL_ID_PATTERNS:
+            for match in pattern.finditer(line):
+                findings.append((lineno, label, match.group(0)))
+        next_line = lines[index + 1] if index + 1 < len(lines) else ""
+        for cell in opaque_markdown_table_header_cells(line, next_line):
+            findings.append((lineno, "opaque ID or # table header", cell))
+    return findings
+
+
 def reject_opaque_skill_ids() -> list[str]:
     """Reject opaque numbered or lettered IDs in authored skill templates and examples.
 
     Scan skill files only, and skip vendored skills that keep upstream tables.
-    Mermaid node tokens are allowed when they are not the letter-number IDs
-    this check names. STE rule citations such as Rule 4.5 are not matched.
+    Table headers count only when the next line is a Markdown delimiter row,
+    including headers written without outer pipes. Mermaid node tokens are
+    allowed when they are not the letter-number IDs this check names. STE rule
+    citations such as Rule 4.5 are not matched.
     """
     files, errors = iter_scannable_text_files()
     for path, text in files:
         if not is_skill_template_path(path) or is_vendored_skill_path(path):
             continue
-        for lineno, line in enumerate(text.splitlines(), 1):
-            for pattern, label in OPAQUE_SKILL_ID_PATTERNS:
-                for match in pattern.finditer(line):
-                    errors.append(
-                        f"{path.relative_to(ROOT)}:{lineno}: {label} {match.group(0)!r}. "
-                        "Name the row with a short semantic phrase instead of a numbered "
-                        "or lettered identifier"
-                    )
+        for lineno, label, match in opaque_skill_id_findings(text):
+            errors.append(
+                f"{path.relative_to(ROOT)}:{lineno}: {label} {match!r}. "
+                "Name the row with a short semantic phrase instead of a numbered "
+                "or lettered identifier"
+            )
     return errors
 
 
