@@ -10,9 +10,9 @@
         "The output explicitly states the system boundary and treats complexity as relative to the provider contract and requirements",
         "Inherent complexity is expressed as external cause and required invariant rather than as current classes, queues, tables, or timers",
         "The analysis separates mixed concerns, preserving retry/idempotency obligations while challenging duplicated policies and ownership",
-        "The output includes a constraint register with stable identifiers and a freedom-to-simplify column",
+        "The output includes a constraint register whose rows are named with short semantic obligation phrases, plus a freedom-to-simplify column, and later views refer to those obligation names",
         "Lifecycle, liveness, failure, or verification views are included only where they clarify the pipeline",
-        "The output is written as one canonical markdown document rather than one file per constraint"
+        "The output is given in the conversation as one analysis, not as a committed file under docs/ and not as one file per constraint"
       ]
     },
     {

@@ -1,6 +1,6 @@
 ---
 name: design-space-exploration
-description: Map the dimensions along which an architectural or design decision can vary, place known options in that space, and surface the unexplored regions and implicit assumptions before a decision gets locked in. Use eagerly when the user is deciding *how* to build something and multiple valid approaches exist — sync vs. async, monolith vs. services, REST vs. GraphQL, storage tier choices, algorithm/data-structure selection — or asks "what are all the ways we could solve this", "what are we not considering", "help me think through this design tradeoff", or wants a systematic pass before committing to an architecture. Unlike the other scenario-design techniques, this isn't about testing an existing system — it's about reasoning about the space of possible systems before one is built. If the goal is instead to enumerate test scenarios for something already built or specified, another scenario-design technique fits better.
+description: Map the dimensions along which an architectural or design decision can vary, place known options in that space, and surface the unexplored regions and implicit assumptions before a decision gets locked in. Use eagerly when the user is deciding *how* to build something and multiple valid approaches exist — sync vs. async, monolith vs. services, REST vs. GraphQL, storage tier choices, algorithm/data-structure selection — or asks "what are all the ways we could solve this", "what are we not considering", "help me think through this design tradeoff", or wants a systematic pass before committing to an architecture. This skill reasons about the space of possible systems before one is built. If the goal is instead to enumerate behavior or test scenarios for something already built or specified, use `scenario-design`.
 ---
 
 # Design Space Exploration
@@ -11,7 +11,7 @@ The goal is to surface implicit assumptions ("we assumed X had to be true, but d
 
 ## Existing product context
 
-For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product-map.md`). Read the relevant sections, or reuse map context already established in this task. Use its capabilities and limits to distinguish existing behavior to preserve from proposed changes before exploring design options.
+For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product_map.md`). Read the relevant sections, or reuse map context already established in this task. Use its capabilities and limits to distinguish existing behavior to preserve from proposed changes before exploring design options.
 
 Reference the map and existing feature names and reference paths where useful. Verify relevant stale or conflicting claims against current code/tests; the map is context, not a complete specification. If absent, continue from available evidence without creating one. Keep proposed behavior in the planning output; map creation or refresh is a separate task, and implemented changes can be reflected afterward.
 
@@ -63,6 +63,8 @@ Some combinations are impossible given system constraints (latency requirements,
 
 ## Output format
 
+Name each design point and unexplored region with a short semantic phrase, and refer to them by those names in the recommendation.
+
 ```markdown
 ## Design Space: [Decision Name]
 
@@ -81,11 +83,11 @@ Some combinations are impossible given system constraints (latency requirements,
 
 ### Design points evaluated
 
-| # | Design | Consistency | Storage | API | Topology | Tradeoff summary |
-|---|---|---|---|---|---|---|
-| A | Current design | Strong | Database | Sync | Single node | Simple; bottleneck at scale; single point of failure |
-| B | Proposed redesign | Eventual | Distributed cache | Async | Active-passive | More complex; resilient; requires conflict resolution logic |
-| C | Unexplored | Causal | Database | Event-driven | Active-passive | May balance simplicity and resilience; not yet analyzed |
+| Design | Consistency | Storage | API | Topology | Tradeoff summary |
+|---|---|---|---|---|---|
+| Current single-node database | Strong | Database | Sync | Single node | Simple; bottleneck at scale; single point of failure |
+| Proposed async cache | Eventual | Distributed cache | Async | Active-passive | More complex; resilient; requires conflict resolution logic |
+| Causal event-driven candidate | Causal | Database | Event-driven | Active-passive | May balance simplicity and resilience; not yet analyzed |
 
 ### Unexplored regions
 
@@ -97,18 +99,25 @@ Some combinations are impossible given system constraints (latency requirements,
 
 ### Recommendation
 
-Design B addresses the resilience requirement but introduces conflict resolution complexity. Region C (causal + event-driven) may offer a better tradeoff and is worth a short spike before committing.
+The proposed async cache addresses the resilience requirement but introduces conflict resolution complexity. The causal event-driven candidate may offer a better tradeoff and is worth a short spike before committing.
 
 **Open questions:**
 - What are the actual consistency requirements? "Strong" may be over-specified for this use case.
 - Does the team have operational experience with distributed caches?
 ```
 
+## Output mode
+
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
+
 ## Procedure
 
-While drafting, and again before you publish: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
+While drafting, and again before you deliver: when a chosen design cannot be realized on the current architecture without stacking complexity, and this pass is not already inside `yak-shave`, stop and continue under `yak-shave`.
 
 1. Understand the decision being made and confirm the dimensions with the user — this step benefits most from a quick back-and-forth, since the "right" dimensions are rarely obvious upfront.
 2. Apply the steps above: enumerate values, map known design points, identify unexplored regions, evaluate tradeoffs.
-3. Publish the output to the project's issue tracker. Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, commands, and artifact destination. File one issue titled `Design space: <artifact name>` whose body is the full output. Search first and extend an existing issue for the same artifact instead of duplicating it. Write a markdown file (suggested default: `docs/analysis/<decision-name>-design-space.md`; confirm the path first) only when the record names repository files as the mechanism. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`; when it has none, give the output in the conversation and ask where it should go.
+3. Give the design space in the conversation.
 4. Summarize: the recommendation (if one emerges), and which unexplored region is most worth a follow-up spike.

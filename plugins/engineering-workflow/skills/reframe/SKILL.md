@@ -54,7 +54,13 @@ current design, and stops with a source-bound recommendation.
 These rules hold on every turn of this skill.
 
 - The write set is empty. Do not edit files, create tickets, or leave
-  scaffolding behind.
+  scaffolding behind. Give the Reframing Brief in the conversation.
+- Graduate a durable decision into existing long-lived docs
+  (`docs/reference/`, `docs/adr/`, or the owning doc bucket) only when the
+  user asks to record it. Do not write a standalone point-in-time analysis
+  file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`,
+  which files issues.
 - Do not ask the user what question to investigate. Generate the reframing
   questions from the inspected code and answer them yourself.
 - Do not propose local polish inside the current mechanism (renaming,

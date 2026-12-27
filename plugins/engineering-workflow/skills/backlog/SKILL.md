@@ -46,7 +46,7 @@ record as it reads now. A user turn invalidates any issue read before it.
 
 ## 1. Read the tracker record
 
-Read `ISSUE_TRACKER.md` from the workspace's agent-doc folder. Store the path
+Read `.agents/issue_tracker.md` from the workspace. Store the path
 and `ops`.
 
 Failure edge: the file is missing or an operation is still a placeholder.

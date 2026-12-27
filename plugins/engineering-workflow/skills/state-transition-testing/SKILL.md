@@ -15,7 +15,7 @@ A state transition model has four elements:
 
 ## Existing product context
 
-For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product-map.md`). Read the relevant sections, or reuse map context already established in this task. Use its journeys and affected capabilities to bound the lifecycle; derive exact states and transitions from implementation or requirements.
+For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product_map.md`). Read the relevant sections, or reuse map context already established in this task. Use its journeys and affected capabilities to bound the lifecycle; derive exact states and transitions from implementation or requirements.
 
 Reference the map and existing feature names and reference paths where useful. Verify relevant stale or conflicting claims against current code/tests; the map is context, not a complete specification. If absent, continue from available evidence without creating one. Keep proposed behavior in the planning output; map creation or refresh is a separate task, and implemented changes can be reflected afterward.
 
@@ -129,27 +129,36 @@ Include the Mermaid diagram when the user will benefit from a visual overview; a
 
 ### Test case list (derived from the table)
 
+Name each derived case with a short semantic phrase for the start state and event, and refer to cases by that name.
+
 ```markdown
 ## Derived test cases
 
-| # | Start state | Event | Expected next state | Expected action | Notes |
+| Case | Start state | Event | Expected next state | Expected action | Notes |
 |---|---|---|---|---|---|
-| 1 | draft | submit | pending | Notify reviewers | Happy path |
-| 2 | draft | cancel | cancelled | Archive document | |
-| 3 | pending | approve | approved | Notify author | Happy path |
-| 4 | pending | reject | draft | Notify author with feedback | |
-| 5 | pending | timeout | expired | Notify admin | |
-| 6 | approved | cancel | cancelled | Archive | |
-| 7 | expired | submit | pending | Restart review | |
-| 8 | draft | approve | draft (unchanged) | Error / ignored | Invalid transition |
-| 9 | approved | approve | ??? | ??? | **GAP: behavior undefined** |
+| Draft submit | draft | submit | pending | Notify reviewers | Happy path |
+| Draft cancel | draft | cancel | cancelled | Archive document | |
+| Pending approve | pending | approve | approved | Notify author | Happy path |
+| Pending reject | pending | reject | draft | Notify author with feedback | |
+| Pending timeout | pending | timeout | expired | Notify admin | |
+| Approved cancel | approved | cancel | cancelled | Archive | |
+| Expired submit | expired | submit | pending | Restart review | |
+| Draft approve | draft | approve | draft (unchanged) | Error / ignored | Invalid transition |
+| Approved approve | approved | approve | ??? | ??? | **GAP: behavior undefined** |
 ```
+
+## Output mode
+
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
 
 ## Procedure
 
-While drafting, and again before you publish: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
+While drafting, and again before you deliver: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
 
 1. Understand the entity being modeled and confirm the state and event lists with the user if either is ambiguous.
 2. Apply the steps above to build the full (state × event) table, then derive test cases.
-3. Publish the output to the project's issue tracker. Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, commands, and artifact destination. File one issue titled `State transitions: <artifact name>` whose body is the full output. Search first and extend an existing issue for the same artifact instead of duplicating it. Write a markdown file (suggested default: `docs/analysis/<artifact-name>-state-transitions.md`; confirm the path first) only when the record names repository files as the mechanism. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`; when it has none, give the output in the conversation and ask where it should go. Include the Mermaid diagram only if it adds value beyond the table.
+3. Give the transition table in the conversation. Include the Mermaid diagram only if it adds value beyond the table.
 4. Summarize: how many gaps, unreachable states, or trap states were found, and what the highest-priority fix is.

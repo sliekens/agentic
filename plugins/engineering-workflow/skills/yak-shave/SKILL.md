@@ -30,7 +30,7 @@ Done when the class is named, the inherent invariants are named, and the reason 
 
 ## 2. Inventory
 
-Read the product map for this boundary. When the map is missing or stale for the boundary, create or update it with `product-map`. Map the boundary, not the whole product.
+Read the product map for this boundary. When the map is missing or stale for the boundary, create or update it with `docs` (product map). Map the boundary, not the whole product.
 
 The map records current behavior only. Retain, retire, and introduce stay out of it.
 
@@ -42,14 +42,14 @@ Assign one disposition to each capability, and introduce any capability the goal
 
 | Reference | Capability | Disposition | Why |
 | --- | --- | --- | --- |
-| `features/create-note.md` | Create note | retain or retire | The reason, tied to an inherent invariant or to the goal |
+| `features/create_note.md` | Create note | retain or retire | The reason, tied to an inherent invariant or to the goal |
 | new | Capability the map lacks | introduce | Why the goal needs it, and why the current structure cannot hold it |
 
 Retiring a capability that drops an inherent invariant is not valid. Move that invariant onto a retained or introduced capability.
 
 Show the table and wait. The user confirms or edits the set.
 
-Publish the sniff and the confirmed set to the issue tracker. Read the workspace issue-tracker record (`ISSUE_TRACKER.md` by default) for the mechanism. File one issue titled `Yak shave: <boundary>`, or extend the open issue for that boundary. Write `docs/analysis/<boundary>-yak-shave.md` only when the record names repository files. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`. When it has none, keep the table in the conversation and ask where it should go.
+Publish the sniff and the confirmed set to the issue tracker. Read the workspace issue-tracker record (`.agents/issue_tracker.md` by default) for the mechanism. File one issue titled `Yak shave: <boundary>`, or extend the open issue for that boundary. Do not write an ephemeral yak-shave file under `docs/`. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`. When it has none, keep the table in the conversation and ask where it should go.
 
 Done when the user has confirmed the set and the issue holds that set.
 

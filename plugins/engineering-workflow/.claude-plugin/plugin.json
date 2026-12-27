@@ -1,7 +1,7 @@
 {
   "name": "engineering-workflow",
-  "description": "Engineering skills for backlog triage, bug reports, workspace setup with runbook-driven validation, product mapping, build-failure diagnosis, complexity, consistency and conformance analysis, test design, scenario analysis, technical debt reviews, parallel change, yak-shave planning, whole-codebase untangling, capturing an unowned practice as a skill built from a catalog of primitives, one-step rabbit-hole teaching, and controlled technical writing.",
-  "version": "2.19.0",
+  "description": "Engineering skills for backlog triage, bug reports, workspace setup with runbook-driven validation, repository documentation (architecture, plain-language writing, and product mapping), build-failure diagnosis, complexity, consistency and conformance analysis, test design, scenario analysis, technical debt reviews, parallel change, yak-shave planning, whole-codebase untangling, and capturing an unowned practice as a skill built from a catalog of primitives.",
+  "version": "3.0.0",
   "author": {
     "name": "Steven Liekens",
     "email": "hey@stevenliekens.be"
@@ -27,11 +27,6 @@
     "reframe",
     "refactoring",
     "capture-skill",
-    "hole",
-    "teaching",
-    "explain",
-    "rabbit-hole",
-    "product-map",
     "technical-writing",
     "documentation"
   ]

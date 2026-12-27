@@ -5,12 +5,12 @@ Compare one dimension at a time: interfaces, platforms, roles, editions, or oper
 ## Example: Pocket Notes by interface
 
 | Feature | Web | CLI |
-|---|---|---|
-| [Create note](features/create-note.md) | Supported | Supported |
-| [Tag note](features/tag-note.md) | Supported | Unsupported: no command |
-| [Search notes](features/search-notes.md) | Titles and bodies | Partial: titles only |
-| [Export Markdown](features/export-markdown.md) | Partial: one note at a time | Single note or all notes |
-| [Restore deleted note](features/restore-deleted-note.md) | Within retention period | Unsupported: no command |
+| --- | --- | --- |
+| [Create note](features/create_note.md) | Supported | Supported |
+| [Tag note](features/tag_note.md) | Supported | Unsupported: no command |
+| [Search notes](features/search_notes.md) | Titles and bodies | Partial: titles only |
+| [Export Markdown](features/export_markdown.md) | Partial: one note at a time | Single note or all notes |
+| [Restore deleted note](features/restore_deleted_note.md) | Within retention period | Unsupported: no command |
 
 Each cell describes the same feature and context as the inventory. Investigate unresolved availability through targeted follow-up before completing the matrix. An `Unknown` cell, blank cell, or unexplained dash does not complete that work. Use `Not applicable` only when the dimension does not apply. Explain meaningful differences in product terms and link to the detailed feature reference when needed. If a concrete blocker prevents resolution, report the affected comparison as incomplete separately from the product documentation.
 

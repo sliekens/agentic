@@ -13,7 +13,7 @@ EP and BVA almost always apply together — EP gives you the structure, BVA tell
 
 ## Existing product context
 
-For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product-map.md`). Read the relevant sections, or reuse map context already established in this task. Use its relevant capability limits as context; verify exact ranges and boundary behavior in implementation or requirements before deriving cases.
+For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product_map.md`). Read the relevant sections, or reuse map context already established in this task. Use its relevant capability limits as context; verify exact ranges and boundary behavior in implementation or requirements before deriving cases.
 
 Reference the map and existing feature names and reference paths where useful. Verify relevant stale or conflicting claims against current code/tests; the map is context, not a complete specification. If absent, continue from available evidence without creating one. Keep proposed behavior in the planning output; map creation or refresh is a separate task, and implemented changes can be reflected afterward.
 
@@ -69,7 +69,7 @@ If the method has multiple parameters, note which combinations are worth testing
 
 ## Output format
 
-Produce one table per parameter, followed by a combined test case list.
+Produce one table per parameter, followed by a combined test case list. Name each test case with a short semantic phrase for the input it covers, and refer to cases by that name.
 
 ```markdown
 ## Equivalence Partitions: [Method/Component Name]
@@ -94,28 +94,35 @@ Produce one table per parameter, followed by a combined test case list.
 
 ## Test cases derived
 
-| # | age | name | Expected outcome |
+| Case | age | name | Expected outcome |
 |---|---|---|---|
-| 1 | -1 | "Alice" | Reject: age below minimum |
-| 2 | 0 | "Alice" | Accept (lower boundary) |
-| 3 | 75 | "Alice" | Accept (representative valid) |
-| 4 | 150 | "Alice" | Accept (upper boundary) |
-| 5 | 151 | "Alice" | Reject: age above maximum |
-| 6 | 75 | "" | Reject: name empty |
-| 7 | 75 | [100-char string] | Accept (name upper boundary) |
-| 8 | 75 | [101-char string] | Reject: name too long |
-| 9 | null | "Alice" | Reject: age missing |
+| Age below minimum | -1 | "Alice" | Reject: age below minimum |
+| Age at lower boundary | 0 | "Alice" | Accept (lower boundary) |
+| Representative valid age | 75 | "Alice" | Accept (representative valid) |
+| Age at upper boundary | 150 | "Alice" | Accept (upper boundary) |
+| Age above maximum | 151 | "Alice" | Reject: age above maximum |
+| Empty name | 75 | "" | Reject: name empty |
+| Name at upper boundary | 75 | [100-char string] | Accept (name upper boundary) |
+| Name too long | 75 | [101-char string] | Reject: name too long |
+| Age missing | null | "Alice" | Reject: age missing |
 
 **Gaps identified:**
 - Behavior for negative zero (-0) not specified
 - No documentation on behavior when both age and name are invalid simultaneously
 ```
 
+## Output mode
+
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
+
 ## Procedure
 
-While drafting, and again before you publish: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
+While drafting, and again before you deliver: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
 
 1. Understand the method or component being analyzed and confirm the documented (or inferred) valid ranges for each parameter with the user if unclear.
 2. Apply the steps above: partition each parameter, then derive boundary values, then combine into a test case list.
-3. Publish the output to the project's issue tracker. Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, commands, and artifact destination. File one issue titled `Equivalence partitions and boundaries: <artifact name>` whose body is the full output. Search first and extend an existing issue for the same artifact instead of duplicating it. Write a markdown file (suggested default: `docs/analysis/<artifact-name>-ep-bva.md`; confirm the path first) only when the record names repository files as the mechanism. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`; when it has none, give the output in the conversation and ask where it should go.
+3. Give the partitions and test cases in the conversation.
 4. Summarize: how many parameters and test cases were covered, and any gaps flagged (e.g. null handling, multi-parameter invalid combos) that need a product or spec decision.

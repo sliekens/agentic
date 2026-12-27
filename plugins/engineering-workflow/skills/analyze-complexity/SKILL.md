@@ -9,10 +9,10 @@ Identify what the problem fundamentally requires before criticizing how the curr
 
 ## Output mode
 
-- For an analysis, review the artifacts and report the split without modifying files.
-- When the user asks to document it, create one canonical current-state complexity map under `docs/`; prefer `<area>-complexity.md` or `<area>-pipeline.md`.
-- Do not create one file per constraint by default. Extract separate constraint documents only when one constraint needs substantial independent evidence or operational guidance.
-- Do not turn accidental findings into debt files unless the user requests a debt audit. Use `technical-debt-audit` for that workflow and link the outputs.
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
 
 ## Procedure
 
@@ -54,11 +54,13 @@ Do not call a current class, queue, timer, pipe, or state machine inherently nec
 
 ### 4. Build the constraint register
 
-Assign stable identifiers such as C1, C2, and C3. Use this table:
+Name each row with a short semantic noun phrase for its obligation, such as `bounded backpressure` or `durable acknowledgement`. Use this table:
 
-| ID | Obligation | External cause | Invariant | Current representation | Freedom to simplify |
-| --- | --- | --- | --- | --- | --- |
-| C1 | What the system must accomplish | Why the obligation exists | What every valid implementation preserves | How it is represented now | What may change safely |
+| Obligation | External cause | Invariant | Current representation | Freedom to simplify |
+| --- | --- | --- | --- | --- |
+| What the system must accomplish | Why the obligation exists | What every valid implementation preserves | How it is represented now | What may change safely |
+
+Refer to each row by that semantic obligation name in every follow-up view, summary, and gap list.
 
 Each row must make a useful falsifiable claim. “The system is complex because it is asynchronous” is not sufficient; “a slow consumer must eventually apply bounded backpressure without blocking unrelated inputs” is.
 
@@ -110,7 +112,7 @@ Return the class, the inherent invariants, and the accidental parts. Do not desi
 
 A sound architecture takes a local fix or simplification on that boundary. `yak-shave` chooses the capability set and the interface when the architecture is unsound, or when the goal needs a capability the structure cannot hold. `expand-and-contract` then builds that interface. Any other skill about to change structure reads this section first and follows the same split.
 
-## Canonical document shape
+## Conversation shape
 
 ```markdown
 # <Area> complexity map
@@ -125,8 +127,8 @@ A sound architecture takes a local fix or simplification on that boundary. `yak-
 
 ## Inherent complexity register
 
-| ID | Obligation | External cause | Invariant | Current representation | Freedom to simplify |
-| --- | --- | --- | --- | --- | --- |
+| Obligation | External cause | Invariant | Current representation | Freedom to simplify |
+| --- | --- | --- | --- | --- |
 
 ## Lifecycle phases
 

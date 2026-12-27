@@ -1,6 +1,6 @@
 ---
 name: scenario-analysis
-description: Build a set of named, narrative scenarios — each a coherent story of who does what under what conditions and what should happen — to find requirements gaps and give stakeholders a shared vocabulary to validate against. Use eagerly for requirements analysis, checking whether user stories or acceptance criteria cover all relevant situations, API usage documentation, or regulatory/compliance contexts where scenarios need sign-off. Trigger on "what scenarios are we missing", "walk through the use cases", "does this cover all the ways a user could hit this", or when the "who" and "why" matter as much as the technical "what". Not the right fit for exhaustive combinatorial coverage (use decision-tables or combinatorial-testing) or quantified risk prioritization (use fmea) — scenario-analysis is for meaningful, humanly-reasoned-about situations, not exhaustive enumeration.
+description: Build a set of named, narrative scenarios — each a coherent story of who does what under what conditions and what should happen — to find requirements gaps and give stakeholders a shared vocabulary to validate against. Use eagerly for requirements analysis, checking whether user stories or acceptance criteria cover all relevant situations, API usage documentation, or regulatory/compliance contexts where scenarios need sign-off. Trigger on "what scenarios are we missing", "walk through the use cases", "does this cover all the ways a user could hit this", or when the "who" and "why" matter as much as the technical "what". Not the right fit for exhaustive combinatorial coverage (use decision-tables or combinatorial-testing) or a scored failure-mode register (use fmea). Scenario-analysis is for meaningful stakeholder situations, not exhaustive enumeration and not RPN scoring.
 ---
 
 # Scenario Analysis / Scenario Planning
@@ -11,7 +11,7 @@ Each scenario is a story: who is doing what, under what conditions, and what sho
 
 ## Existing product context
 
-For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product-map.md`). Read the relevant sections, or reuse map context already established in this task. Use its actors, entry points, journeys, and limitations to ground scenarios in the product and identify which behavior is proposed.
+For work on an existing product, look for a product, feature, or capability map in project guidance and documentation (often `docs/product_map.md`). Read the relevant sections, or reuse map context already established in this task. Use its actors, entry points, journeys, and limitations to ground scenarios in the product and identify which behavior is proposed.
 
 Reference the map and existing feature names and reference paths where useful. Verify relevant stale or conflicting claims against current code/tests; the map is context, not a complete specification. If absent, continue from available evidence without creating one. Keep proposed behavior in the planning output; map creation or refresh is a separate task, and implemented changes can be reflected afterward.
 
@@ -23,7 +23,7 @@ Reference the map and existing feature names and reference paths where useful. V
 - Regulatory or compliance contexts where scenarios must be documented and signed off
 - Any domain where the vocabulary of scenarios is as important as their enumeration
 
-Scenario analysis is not the right choice when exhaustive combinatorial coverage is needed (use `decision-tables` or `combinatorial-testing`) or when the output needs to be a quantified risk register (use `fmea`). It's the right choice when *meaningful* scenarios are what stakeholders need to reason about and validate.
+Scenario analysis is not the right choice when exhaustive combinatorial coverage is needed (use `decision-tables` or `combinatorial-testing`) or when the output needs to be a quantified failure-mode register (use `fmea`). It is the right choice when stakeholders need named situations to reason about and validate. Do not score these scenarios with severity, occurrence, and detectability; that scoring belongs to `fmea`.
 
 ## How to apply
 
@@ -45,7 +45,7 @@ Unlike decision tables, don't enumerate all combinations — select combinations
 ### Step 3 — Draft scenarios
 
 For each meaningful combination, write a scenario. Each scenario should have:
-- **Name**: Short, memorable label
+- **Name**: Short, memorable label. Use that name in headings, coverage tables, and later prose.
 - **Preconditions**: What must be true before the scenario begins
 - **Actor**: Who initiates the action
 - **Action**: What they do
@@ -65,7 +65,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 ```markdown
 ## Scenario Analysis: [Feature/System Name]
 
-### Scenario 1: Happy path — new user registration
+### New user registration
 
 | Field | Value |
 |---|---|
@@ -77,7 +77,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 
 ---
 
-### Scenario 2: Duplicate email registration attempt
+### Duplicate email registration
 
 | Field | Value |
 |---|---|
@@ -89,7 +89,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 
 ---
 
-### Scenario 3: Registration during email service outage
+### Registration during email outage
 
 | Field | Value |
 |---|---|
@@ -105,7 +105,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 
 | Actor | Happy path | Duplicate data | Service outage | Admin intervention |
 |---|---|---|---|---|
-| Unauthenticated visitor | ✓ Sc.1 | ✓ Sc.2 | ✓ Sc.3 | — |
+| Unauthenticated visitor | ✓ New user registration | ✓ Duplicate email registration | ✓ Registration during email outage | — |
 | Existing user | — | — | — | — |
 | Admin | — | — | — | ❌ not covered |
 
@@ -115,11 +115,18 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 - Behavior during service outage not specified — requires product decision
 ```
 
+## Output mode
+
+Give the analysis in the conversation. Do not write a point-in-time analysis file under `docs/`, and do not file the analysis as a standalone issue.
+
+- Graduate durable invariants or decisions into existing long-lived docs (`docs/reference/`, `docs/adr/`, or the owning doc bucket). Do not create a standalone point-in-time analysis file.
+- Hand accidental complexity and tracked debt to `technical-debt-audit`, which files issues.
+
 ## Procedure
 
-While drafting, and again before you publish: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
+While drafting, and again before you deliver: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
 
 1. Understand the subject and participants, and confirm the key variables with the user if the meaningful dimensions aren't obvious.
 2. Draft scenarios per the steps above, then check coverage against actors/states/failure modes and add scenarios for any gaps.
-3. Publish the output to the project's issue tracker. Read the workspace's issue-tracker record (`ISSUE_TRACKER.md` by default; the agent instructions link it) for the mechanism, commands, and artifact destination. File one issue titled `Scenarios: <artifact name>` whose body is the full output. Search first and extend an existing issue for the same artifact instead of duplicating it. Write a markdown file (suggested default: `docs/analysis/<artifact-name>-scenarios.md`; confirm the path first) only when the record names repository files as the mechanism. When no record exists and the project has an issue tracker, use that tracker and suggest `/workspace-setup`; when it has none, give the output in the conversation and ask where it should go.
+3. Give the scenarios in the conversation.
 4. Summarize: how many scenarios were drafted, notable coverage gaps, and what needs a product/stakeholder decision.

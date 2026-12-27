@@ -46,7 +46,7 @@ Kind: *prune*, *pointer*, *fact*, *skill*, *environment*.
 
 *Counterfactual* gate: if this *delta* had existed at turn 0, the event would not have happened. Drop anything that fails.
 
-Encode the class of problem, not the instance. When the *home* is a skill or `AGENTS.md`, write for an agent reader: imperative, one home per fact, and a stated reason rather than a stacked prohibition. When the *home* is marked for STE, follow `ste-writing`.
+Encode the class of problem, not the instance. When the *home* is a skill or `AGENTS.md`, write for an agent reader: imperative, one home per fact, and a stated reason rather than a stacked prohibition.
 
 Done when every surviving event has a home, a kind, a one-sentence delta, and a one-sentence counterfactual.
 

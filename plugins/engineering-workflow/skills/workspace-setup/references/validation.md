@@ -1,4 +1,4 @@
-# VALIDATION.md
+# validation.md
 
 <purpose: which checks prove a change works in this workspace, and how to use this file>
 
