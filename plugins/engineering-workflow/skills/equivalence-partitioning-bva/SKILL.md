@@ -69,7 +69,7 @@ If the method has multiple parameters, note which combinations are worth testing
 
 ## Output format
 
-Produce one table per parameter, followed by a combined test case list.
+Produce one table per parameter, followed by a combined test case list. Name each test case with a short semantic phrase for the input it covers, and refer to cases by that name.
 
 ```markdown
 ## Equivalence Partitions: [Method/Component Name]
@@ -94,17 +94,17 @@ Produce one table per parameter, followed by a combined test case list.
 
 ## Test cases derived
 
-| # | age | name | Expected outcome |
+| Case | age | name | Expected outcome |
 |---|---|---|---|
-| 1 | -1 | "Alice" | Reject: age below minimum |
-| 2 | 0 | "Alice" | Accept (lower boundary) |
-| 3 | 75 | "Alice" | Accept (representative valid) |
-| 4 | 150 | "Alice" | Accept (upper boundary) |
-| 5 | 151 | "Alice" | Reject: age above maximum |
-| 6 | 75 | "" | Reject: name empty |
-| 7 | 75 | [100-char string] | Accept (name upper boundary) |
-| 8 | 75 | [101-char string] | Reject: name too long |
-| 9 | null | "Alice" | Reject: age missing |
+| Age below minimum | -1 | "Alice" | Reject: age below minimum |
+| Age at lower boundary | 0 | "Alice" | Accept (lower boundary) |
+| Representative valid age | 75 | "Alice" | Accept (representative valid) |
+| Age at upper boundary | 150 | "Alice" | Accept (upper boundary) |
+| Age above maximum | 151 | "Alice" | Reject: age above maximum |
+| Empty name | 75 | "" | Reject: name empty |
+| Name at upper boundary | 75 | [100-char string] | Accept (name upper boundary) |
+| Name too long | 75 | [101-char string] | Reject: name too long |
+| Age missing | null | "Alice" | Reject: age missing |
 
 **Gaps identified:**
 - Behavior for negative zero (-0) not specified

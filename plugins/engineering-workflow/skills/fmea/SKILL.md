@@ -1,6 +1,6 @@
 ---
 name: fmea
-description: Systematically enumerate failure modes for a system or process, score each by severity, likelihood, and detectability, and produce a prioritized risk register (Risk Priority Number = S × O × D). Use eagerly whenever the user asks "what could go wrong", wants a pre-launch risk review of a critical feature, is turning an incident postmortem into a broader risk analysis, needs a documented risk assessment for compliance, or describes a new system/integration where failure modes haven't been catalogued yet. Trigger on "failure modes", "risk register", "what are the risks here", "RPN", "risk priority", or "what should we worry about before we ship this". Prefer this over scenario-analysis when the output needs to be quantified and prioritized rather than narrative; if the user wants stakeholder-facing stories instead of a scored register, the scenario-analysis skill fits better.
+description: Systematically enumerate failure modes for a system or process, score each by severity, likelihood, and detectability, and produce a prioritized risk register (Risk Priority Number = S × O × D). Use eagerly whenever the user asks "what could go wrong", wants a pre-launch risk review of a critical feature, is turning an incident postmortem into a broader risk analysis, needs a documented risk assessment for compliance, or describes a new system/integration where failure modes haven't been catalogued yet. Trigger on "failure modes", "risk register", "what are the risks here", "RPN", "risk priority", or "what should we worry about before we ship this". Prefer this over scenario-analysis when the output needs to be quantified and prioritized. Do not use for stakeholder stories of who does what under which conditions (`scenario-analysis`).
 ---
 
 # FMEA — Failure Mode and Effects Analysis
@@ -23,7 +23,7 @@ Reference the map and existing feature names and reference paths where useful. V
 - Compliance contexts that require documented risk assessment
 - Any situation where the user asks "what could go wrong?" and needs a prioritized, structured answer
 
-FMEA is quantitative — it produces a ranked register. If the user needs narrative, stakeholder-facing situations instead (who does what, under what conditions), the `scenario-analysis` skill is the better fit.
+FMEA produces a ranked failure-mode register. Use `scenario-analysis` when the user needs named stakeholder situations (who does what, under what conditions) rather than scored failures. Do not add RPN scores to narrative scenarios; if the user later wants a scored register, run this skill on the failure modes those scenarios exposed.
 
 ## Scoring
 
@@ -88,19 +88,21 @@ For high-RPN items, propose specific mitigations that reduce S, O, or D. Priorit
 
 ## Output format
 
+Name each register row with a short semantic phrase for the failure mode, and refer to rows by that name in the high-priority list and later prose.
+
 ```markdown
 ## FMEA: [System/Component Name]
 
-| # | Component | Failure mode | Effect | Severity (S) | Occurrence (O) | Detection (D) | RPN | Current controls | Recommended action |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | Payment API | External API timeout | Order stuck in pending; user sees no feedback | 7 | 5 | 4 | 140 | None | Add timeout + retry with exponential backoff; add monitoring alert for pending orders > 5 min |
-| 2 | Inventory check | Race condition: two users buy last item | Oversell; fulfillment failure | 8 | 3 | 7 | 168 | None | Add optimistic locking on inventory decrement |
-| 3 | Cart serialization | Invalid JSON in session store | Cart lost silently | 6 | 2 | 8 | 96 | None | Add schema validation on cart deserialization; log corruption events |
-| 4 | Email notification | SMTP server unavailable | Order confirmation not sent | 4 | 3 | 3 | 36 | Retry queue | Existing retry queue adequate; consider dead-letter queue for visibility |
+| Failure mode | Component | Effect | Severity (S) | Occurrence (O) | Detection (D) | RPN | Current controls | Recommended action |
+|---|---|---|---|---|---|---|---|---|
+| Payment API timeout | Payment API | Order stuck in pending; user sees no feedback | 7 | 5 | 4 | 140 | None | Add timeout + retry with exponential backoff; add monitoring alert for pending orders > 5 min |
+| Inventory last-item race | Inventory check | Oversell; fulfillment failure | 8 | 3 | 7 | 168 | None | Add optimistic locking on inventory decrement |
+| Corrupt cart JSON | Cart serialization | Cart lost silently | 6 | 2 | 8 | 96 | None | Add schema validation on cart deserialization; log corruption events |
+| SMTP unavailable | Email notification | Order confirmation not sent | 4 | 3 | 3 | 36 | Retry queue | Existing retry queue adequate; consider dead-letter queue for visibility |
 
 **High-priority items (RPN > 100):**
-- Item 2: Inventory race condition (RPN 168) — recommend immediate action before launch
-- Item 1: Payment timeout (RPN 140) — implement retry logic and alerting
+- Inventory last-item race (RPN 168) — recommend immediate action before launch
+- Payment API timeout (RPN 140) — implement retry logic and alerting
 
 **Gaps identified:**
 - No analysis of authentication failures — should be added as a separate FMEA pass

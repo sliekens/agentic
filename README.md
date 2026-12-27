@@ -59,8 +59,6 @@ agentic/
     │       │       ├── memory.md
     │       │       ├── primitives.md
     │       │       └── template.md
-    │       ├── cause-effect-graphing/
-    │       │   └── SKILL.md
     │       ├── combinatorial-testing/
     │       │   └── SKILL.md
     │       ├── compound/

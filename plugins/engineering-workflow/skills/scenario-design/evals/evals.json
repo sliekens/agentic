@@ -11,7 +11,8 @@
         "State-transition testing (or equivalent reasoning about states and events) is recommended for the status field",
         "Equivalence partitioning / boundary value analysis (or equivalent reasoning about valid/invalid ranges and boundaries) is recommended for the seatCount field",
         "The response confirms the approach with the user (or clearly explains the plan) before producing the full output",
-        "A combined output or summary ties the two technique outputs together rather than leaving them as two disconnected artifacts"
+        "A combined output or summary ties the two technique outputs together rather than leaving them as two disconnected artifacts",
+        "The response does not route this behavior-enumeration problem to design-space-exploration"
       ]
     },
     {
@@ -24,7 +25,52 @@
         "The response does not stack in unrelated techniques (e.g. decision tables, FMEA) for a problem that only has one dimension",
         "A state transition table or equivalent structured artifact covering the 7 states and the fulfillment events is produced",
         "Gaps (undefined or invalid transitions) are flagged explicitly",
-        "The output is written to a markdown file"
+        "The output is written to a markdown file",
+        "The response does not route this state-machine problem to design-space-exploration"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our notification system lets users configure six settings: email_enabled, sms_enabled, push_enabled, in_app_enabled, digest_mode (immediate, daily, or weekly), and quiet_hours_enabled. Exhaustively testing every combination feels like too much. What cases should I handle?",
+      "expected_output": "Recognition that this is a behavior-enumeration problem over many independent parameters, so combinatorial-testing is the matching technique. The skill should not treat the large combination space as an unexplored design space and should not default to design-space-exploration.",
+      "files": [],
+      "expectations": [
+        "The response selects combinatorial-testing or pairwise/all-pairs coverage for the six notification settings",
+        "The response does not select design-space-exploration as the technique for this combination-coverage problem",
+        "The response does not recast the request as an architecture or design-option survey"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Checkout discounts depend on three yes/no facts: loyalty member, order over $100, and a valid promo code. I need every combination mapped, especially when more than one applies.",
+      "expected_output": "Recognition that the problem shape is independent yes/no conditions with discrete outcomes, so decision-tables is the matching technique. The skill should not route to design-space-exploration or invent a separate graphing skill.",
+      "files": [],
+      "expectations": [
+        "The response selects decision-tables for the three discount conditions",
+        "The response does not select design-space-exploration",
+        "The response does not route the work to a standalone cause-effect-graphing skill"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We need to add real-time notifications. The team is split between polling, WebSockets, and SSE. What cases should I handle before we commit?",
+      "expected_output": "Recognition that this is a design-option question about how to build notifications, not a behavior-enumeration problem. Scenario-design should decline to enumerate test scenarios as the primary job and should point to design-space-exploration instead of treating design-space-exploration as one of its own routing-table techniques.",
+      "files": [],
+      "expectations": [
+        "The response identifies the request as a design or architecture choice rather than a scenario-enumeration problem",
+        "The response points to design-space-exploration as the skill that owns the design-option survey",
+        "The response does not apply decision-tables, combinatorial-testing, FMEA, or scenario-analysis as the primary technique for choosing a transport"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Refunds are tangled: within 30 days AND (defective OR never delivered), except marketplace orders get store credit unless the seller opted into buyer protection. Support needs a diagram, and I also need the rule combinations. What cases should I handle?",
+      "expected_output": "Recognition that this is tangled conditional logic. Scenario-design should route to decision-tables, which can draw a cause-effect graph and then derive the table. It should not route to a standalone cause-effect-graphing skill or to design-space-exploration.",
+      "files": [],
+      "expectations": [
+        "The response selects decision-tables for the tangled refund rules",
+        "The response does not route to a standalone cause-effect-graphing skill",
+        "The response does not select design-space-exploration"
       ]
     }
   ]

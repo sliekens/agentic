@@ -1,11 +1,13 @@
 ---
 name: scenario-design
-description: Diagnose the shape of a scenario-enumeration problem (multiple variables, states, conditions, or failure modes) and route to the right systematic technique — decision-tables, equivalence-partitioning-bva, combinatorial-testing, state-transition-testing, fmea, design-space-exploration, scenario-analysis, or cause-effect-graphing. Use eagerly when the user asks "what cases should I handle?", "what could go wrong?", "am I missing any scenarios?", "how do I systematically test/model this?", or describes a multi-dimensional problem where the right technique(s) are not yet obvious. Jump straight to a technique's own skill when the user names it or the problem clearly maps to just one; this skill handles diagnosis and combination. If a scenario cannot fit the current architecture without stacking complexity, stop and continue under `yak-shave`.
+description: Diagnose the shape of a behavior or scenario-enumeration problem (conditions, input ranges, parameter combinations, states, failure modes, or stakeholder situations) and route to the right technique — decision-tables, equivalence-partitioning-bva, combinatorial-testing, state-transition-testing, fmea, or scenario-analysis. Use eagerly when the user asks "what cases should I handle?", "what could go wrong?", "am I missing any scenarios?", "how do I systematically test/model this?", or describes a multi-dimensional behavior problem where the right technique(s) are not yet obvious. Jump straight to a technique's own skill when the user names it or the problem clearly maps to just one. Do not use this skill for architectural or design-option questions; those belong to design-space-exploration. If a scenario cannot fit the current architecture without stacking complexity, stop and continue under yak-shave.
 ---
 
 # Scenario Design
 
-Activate when the shape of a scenario-enumeration problem isn't yet clear, or when a problem plausibly needs more than one systematic technique. This skill's job is to diagnose the shape, confirm the plan with the user, and hand off to the technique-specific skill(s) that do the actual work — it doesn't duplicate their procedures.
+Activate when the shape of a behavior or scenario-enumeration problem isn't yet clear, or when a problem plausibly needs more than one systematic technique. This skill's job is to diagnose the shape, confirm the plan with the user, and hand off to the technique-specific skill(s) that do the actual work — it doesn't duplicate their procedures.
+
+This skill enumerates behavior and scenarios for a system that already exists or is already specified. Questions about how to build something, which architecture to choose, or which design options remain unexplored belong to `design-space-exploration`.
 
 ## Existing product context
 
@@ -25,34 +27,35 @@ When multiple techniques could apply, recommend the simplest one that covers the
 
 ## Technique selection guide
 
-The central question is: **what is the shape of the problem?**
+The central question is: **what is the shape of the behavior to enumerate?**
 
 | Problem shape | Technique | Skill |
 |---|---|---|
-| Conditional rules with discrete outcomes ("if A and B then X") | Decision table | `decision-tables` |
+| Conditional rules with discrete outcomes ("if A and B then X"), including tangled nested logic | Decision table | `decision-tables` |
 | Input parameters with valid/invalid ranges (integers, strings, dates) | Equivalence partitioning + BVA | `equivalence-partitioning-bva` |
-| Many parameters where the combination space is too large to enumerate exhaustively | Pairwise / orthogonal array / combinatorial testing | `combinatorial-testing` |
+| Many independent parameters where the combination space is too large to enumerate exhaustively | Pairwise / orthogonal array / combinatorial testing | `combinatorial-testing` |
 | System with states and transitions (workflows, protocols, state machines) | State transition testing | `state-transition-testing` |
-| Risk-driven: what can fail, how likely, how severe? | FMEA | `fmea` |
-| Competing design options or unexplored parameter space | Design space exploration | `design-space-exploration` |
-| Narrative-driven scenarios with stakeholder context | Scenario analysis | `scenario-analysis` |
-| Causal chains: which inputs drive which outputs, and how? | Cause-effect graphing | `cause-effect-graphing` |
+| Failure modes that need severity, occurrence, and detectability scores | FMEA | `fmea` |
+| Named stakeholder situations: who does what, under what conditions | Scenario analysis | `scenario-analysis` |
 
 **Notes on overlap** — some techniques are closely related; knowing the distinctions prevents choosing redundantly:
 
-- **Decision tables vs. cause-effect graphing**: Same analysis, different presentation. A cause-effect graph is a decision table drawn as a directed graph. Default to decision tables — they're more directly actionable and easier to turn into test cases. Reach for cause-effect graphing only when the causal structure itself is tangled enough to need untangling first, or a stakeholder needs the visual.
+- **Decision tables include the optional graph**: tangled AND/OR/NOT rules and stakeholder diagrams stay in `decision-tables`. That skill can draw a cause-effect graph first, then derive the table. Do not route those problems to a separate graphing skill.
 - **EP + BVA always go together**: they live in one skill (`equivalence-partitioning-bva`), not two — equivalence partitioning divides the input space into classes, BVA zooms in on the class boundaries, and you rarely apply one without the other.
 - **Orthogonal arrays vs. all-pairs**: Both belong to the `combinatorial-testing` skill. All-pairs (pairwise testing) is the practical subset to reach for first; orthogonal arrays when higher-strength interaction coverage is needed.
-- **FMEA vs. scenario analysis**: FMEA is quantitative (severity × probability → risk priority); scenario analysis is narrative and contextual. Use FMEA when a risk register is needed; use scenario analysis when stakeholder-facing narratives are needed.
+- **FMEA vs. scenario analysis**: FMEA scores failure modes (severity × occurrence × detectability) into a ranked register. Scenario analysis writes named stakeholder situations. Use FMEA when a risk register is needed; use scenario analysis when the "who" and "why" matter. Do not default either problem to a design-option survey.
+- **Design questions are out of scope**: competing architectures, storage choices, and "what are all the ways we could build this" go to `design-space-exploration`. Many feature flags or config options are a combination-coverage problem for `combinatorial-testing`, not a design-space problem.
 
 ## Procedure
 
 ### 1. Read the problem
 
 Understand what the user is working with:
-- What artifact is being analyzed? (code, requirements, design, business rules, architecture, configuration)
+- What artifact is being analyzed? (code, requirements, business rules, configuration, a specified workflow)
 - What variables or dimensions are involved?
-- What is the user's goal? (test cases, gap report, risk register, coverage model, design decision)
+- What is the user's goal? (test cases, gap report, risk register, coverage model, stakeholder scenarios)
+
+If the user is choosing how to build something, stop and hand off to `design-space-exploration`.
 
 If the context is ambiguous, ask one focused question before proceeding.
 
@@ -64,7 +67,7 @@ Map the problem to the technique selection guide. State which technique(s) fit a
 
 Present the technique selection to the user:
 - Which technique(s) are being recommended and why they fit this problem shape
-- What the output will look like (table, state matrix, FMEA register, etc.)
+- What the output will look like (table, state matrix, FMEA register, named scenarios)
 - Rough scope: how many rows/scenarios to expect
 
 Ask: "Does this approach make sense, or would you like to adjust?"

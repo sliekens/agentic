@@ -54,11 +54,13 @@ Do not call a current class, queue, timer, pipe, or state machine inherently nec
 
 ### 4. Build the constraint register
 
-Assign stable identifiers such as C1, C2, and C3. Use this table:
+Name each row with a short semantic noun phrase for its obligation, such as `bounded backpressure` or `durable acknowledgement`. Use this table:
 
-| ID | Obligation | External cause | Invariant | Current representation | Freedom to simplify |
-| --- | --- | --- | --- | --- | --- |
-| C1 | What the system must accomplish | Why the obligation exists | What every valid implementation preserves | How it is represented now | What may change safely |
+| Obligation | External cause | Invariant | Current representation | Freedom to simplify |
+| --- | --- | --- | --- | --- |
+| What the system must accomplish | Why the obligation exists | What every valid implementation preserves | How it is represented now | What may change safely |
+
+Refer to each row by that semantic obligation name in every follow-up view, summary, and gap list.
 
 Each row must make a useful falsifiable claim. “The system is complex because it is asynchronous” is not sufficient; “a slow consumer must eventually apply bounded backpressure without blocking unrelated inputs” is.
 
@@ -125,8 +127,8 @@ A sound architecture takes a local fix or simplification on that boundary. `yak-
 
 ## Inherent complexity register
 
-| ID | Obligation | External cause | Invariant | Current representation | Freedom to simplify |
-| --- | --- | --- | --- | --- | --- |
+| Obligation | External cause | Invariant | Current representation | Freedom to simplify |
+| --- | --- | --- | --- | --- |
 
 ## Lifecycle phases
 

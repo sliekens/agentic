@@ -129,20 +129,22 @@ Include the Mermaid diagram when the user will benefit from a visual overview; a
 
 ### Test case list (derived from the table)
 
+Name each derived case with a short semantic phrase for the start state and event, and refer to cases by that name.
+
 ```markdown
 ## Derived test cases
 
-| # | Start state | Event | Expected next state | Expected action | Notes |
+| Case | Start state | Event | Expected next state | Expected action | Notes |
 |---|---|---|---|---|---|
-| 1 | draft | submit | pending | Notify reviewers | Happy path |
-| 2 | draft | cancel | cancelled | Archive document | |
-| 3 | pending | approve | approved | Notify author | Happy path |
-| 4 | pending | reject | draft | Notify author with feedback | |
-| 5 | pending | timeout | expired | Notify admin | |
-| 6 | approved | cancel | cancelled | Archive | |
-| 7 | expired | submit | pending | Restart review | |
-| 8 | draft | approve | draft (unchanged) | Error / ignored | Invalid transition |
-| 9 | approved | approve | ??? | ??? | **GAP: behavior undefined** |
+| Draft submit | draft | submit | pending | Notify reviewers | Happy path |
+| Draft cancel | draft | cancel | cancelled | Archive document | |
+| Pending approve | pending | approve | approved | Notify author | Happy path |
+| Pending reject | pending | reject | draft | Notify author with feedback | |
+| Pending timeout | pending | timeout | expired | Notify admin | |
+| Approved cancel | approved | cancel | cancelled | Archive | |
+| Expired submit | expired | submit | pending | Restart review | |
+| Draft approve | draft | approve | draft (unchanged) | Error / ignored | Invalid transition |
+| Approved approve | approved | approve | ??? | ??? | **GAP: behavior undefined** |
 ```
 
 ## Procedure

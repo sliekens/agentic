@@ -1,6 +1,6 @@
 ---
 name: scenario-analysis
-description: Build a set of named, narrative scenarios — each a coherent story of who does what under what conditions and what should happen — to find requirements gaps and give stakeholders a shared vocabulary to validate against. Use eagerly for requirements analysis, checking whether user stories or acceptance criteria cover all relevant situations, API usage documentation, or regulatory/compliance contexts where scenarios need sign-off. Trigger on "what scenarios are we missing", "walk through the use cases", "does this cover all the ways a user could hit this", or when the "who" and "why" matter as much as the technical "what". Not the right fit for exhaustive combinatorial coverage (use decision-tables or combinatorial-testing) or quantified risk prioritization (use fmea) — scenario-analysis is for meaningful, humanly-reasoned-about situations, not exhaustive enumeration.
+description: Build a set of named, narrative scenarios — each a coherent story of who does what under what conditions and what should happen — to find requirements gaps and give stakeholders a shared vocabulary to validate against. Use eagerly for requirements analysis, checking whether user stories or acceptance criteria cover all relevant situations, API usage documentation, or regulatory/compliance contexts where scenarios need sign-off. Trigger on "what scenarios are we missing", "walk through the use cases", "does this cover all the ways a user could hit this", or when the "who" and "why" matter as much as the technical "what". Not the right fit for exhaustive combinatorial coverage (use decision-tables or combinatorial-testing) or a scored failure-mode register (use fmea). Scenario-analysis is for meaningful stakeholder situations, not exhaustive enumeration and not RPN scoring.
 ---
 
 # Scenario Analysis / Scenario Planning
@@ -23,7 +23,7 @@ Reference the map and existing feature names and reference paths where useful. V
 - Regulatory or compliance contexts where scenarios must be documented and signed off
 - Any domain where the vocabulary of scenarios is as important as their enumeration
 
-Scenario analysis is not the right choice when exhaustive combinatorial coverage is needed (use `decision-tables` or `combinatorial-testing`) or when the output needs to be a quantified risk register (use `fmea`). It's the right choice when *meaningful* scenarios are what stakeholders need to reason about and validate.
+Scenario analysis is not the right choice when exhaustive combinatorial coverage is needed (use `decision-tables` or `combinatorial-testing`) or when the output needs to be a quantified failure-mode register (use `fmea`). It is the right choice when stakeholders need named situations to reason about and validate. Do not score these scenarios with severity, occurrence, and detectability; that scoring belongs to `fmea`.
 
 ## How to apply
 
@@ -45,7 +45,7 @@ Unlike decision tables, don't enumerate all combinations — select combinations
 ### Step 3 — Draft scenarios
 
 For each meaningful combination, write a scenario. Each scenario should have:
-- **Name**: Short, memorable label
+- **Name**: Short, memorable label. Use that name in headings, coverage tables, and later prose.
 - **Preconditions**: What must be true before the scenario begins
 - **Actor**: Who initiates the action
 - **Action**: What they do
@@ -65,7 +65,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 ```markdown
 ## Scenario Analysis: [Feature/System Name]
 
-### Scenario 1: Happy path — new user registration
+### New user registration
 
 | Field | Value |
 |---|---|
@@ -77,7 +77,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 
 ---
 
-### Scenario 2: Duplicate email registration attempt
+### Duplicate email registration
 
 | Field | Value |
 |---|---|
@@ -89,7 +89,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 
 ---
 
-### Scenario 3: Registration during email service outage
+### Registration during email outage
 
 | Field | Value |
 |---|---|
@@ -105,7 +105,7 @@ Scenarios that expose undefined behavior, missing requirements, or assumptions t
 
 | Actor | Happy path | Duplicate data | Service outage | Admin intervention |
 |---|---|---|---|---|
-| Unauthenticated visitor | ✓ Sc.1 | ✓ Sc.2 | ✓ Sc.3 | — |
+| Unauthenticated visitor | ✓ New user registration | ✓ Duplicate email registration | ✓ Registration during email outage | — |
 | Existing user | — | — | — | — |
 | Admin | — | — | — | ❌ not covered |
 

@@ -14,7 +14,7 @@ Which checks prove a change works depends on the change. Run every entry whose t
 - **Trigger:** any change
 - **Run:** `python scripts/validate-agent-plugins.py`, then `git diff --check`
 - **Passes when:** the validator exits 0 and prints "Validated ... Agent Plugins v1 packages", and `git diff --check` prints nothing
-- **Pitfalls:** the validator checks structure (manifests, adapters, catalogs, YAML frontmatter including the 1024-character skill description limit, README markers). It also rejects a sequential feature identifier. That is an F, a hyphen, and then three or more digits, N characters, or hash marks. The feature-identifier scan skips gitignored files, symlinks, and non-regular files. It does not check skill behavior, SemVer choice, or changelog accuracy
+- **Pitfalls:** the validator checks structure (manifests, adapters, catalogs, YAML frontmatter including the 1024-character skill description limit, README markers). It also rejects a sequential feature identifier. That is an F, a hyphen, and then three or more digits, N characters, or hash marks. Authored skill templates and examples also reject opaque numbered or lettered identifiers such as `C1`, `Rule 3`, `Scenario 1`, `Item 2`, `Design B`, and `| ID |` or `| # |` table headers. Vendored skills that keep an `UPSTREAM.md` stay out of that skill-identifier scan. Both scans skip gitignored files, symlinks, and non-regular files. The validator does not check skill behavior, SemVer choice, or changelog accuracy
 
 ## Plugin package, adapter, or catalog
 
@@ -35,7 +35,7 @@ Which checks prove a change works depends on the change. Run every entry whose t
 - **Trigger:** changes to `scripts/*.py`
 - **Run:** `python scripts/validate-agent-plugins.py`, `python scripts/sync-plugin-metadata.py --check`, `python scripts/sync-readme-structure.py --check`
 - **Passes when:** all three exit 0 on the unchanged tree, and a deliberately stale adapter, stale catalog, invalid skill frontmatter, or >1024-character skill description makes the matching script fail
-- **Pitfalls:** no tests exist for the scripts, so a script that always passes looks the same as a working one
+- **Pitfalls:** no tests exist for the scripts, so a script that always passes looks the same as a working one. After changing the identifier scans, plant one sequential feature identifier and one opaque skill identifier, confirm the validator fails, then remove the planted text
 
 ## Known gaps
 

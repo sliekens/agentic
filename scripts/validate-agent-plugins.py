@@ -34,6 +34,16 @@ ALLOWED_FIELDS = {
 }
 NAME_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$")
 SEQUENTIAL_FEATURE_ID = re.compile(r"(?<!\w)F-(?:\d{3,}|N{3,}|#{3,})(?!\w)")
+OPAQUE_SKILL_ID_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(?<![\w-])[CEI]\d+(?![\w-])"), "opaque letter-number identifier"),
+    (re.compile(r"\bRule\s+(?:[Nn]|\d+)\b(?!\.\d)"), "opaque rule identifier"),
+    (re.compile(r"\bScenario\s+\d+\b"), "opaque scenario identifier"),
+    (re.compile(r"\bSc\.\d+\b"), "opaque scenario identifier"),
+    (re.compile(r"\bItem\s+\d+\b"), "opaque item identifier"),
+    (re.compile(r"\bDesign\s+[A-Z]\b"), "opaque design identifier"),
+    (re.compile(r"\bRegion\s+[A-Z]\b"), "opaque region identifier"),
+    (re.compile(r"\|\s*(?:ID|#)\s*\|", re.IGNORECASE), "opaque ID or # table header"),
+)
 SKIP_SCAN_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".mypy_cache"}
 BLOCK_SCALAR_PATTERN = re.compile(
     r"^(?P<style>[>|])(?:(?P<indent1>[1-9])(?P<chomp1>[-+]?)|(?P<chomp2>[-+]?)(?P<indent2>[1-9]?))(?:\s+#.*)?$"
@@ -485,13 +495,9 @@ def relative_posix(directory: Path, name: str) -> str:
     return f"{directory.relative_to(ROOT).as_posix()}/{name}"
 
 
-def reject_sequential_feature_ids() -> list[str]:
-    """Reject leftover sequential feature identifiers in regular text files.
-
-    Skip gitignored paths, symlinks, and non-regular files. Product maps use
-    descriptive reference paths. See
-    plugins/engineering-workflow/skills/product-map/SKILL.md.
-    """
+def iter_scannable_text_files() -> tuple[list[tuple[Path, str]], list[str]]:
+    """Yield regular UTF-8 text files, skipping gitignored paths, symlinks, and binaries."""
+    files: list[tuple[Path, str]] = []
     errors: list[str] = []
     ignored = gitignored_paths()
     for dirpath, dirnames, filenames in os.walk(ROOT, followlinks=False):
@@ -522,12 +528,73 @@ def reject_sequential_feature_ids() -> list[str]:
                 text = data.decode("utf-8")
             except UnicodeDecodeError:
                 continue
-            for lineno, line in enumerate(text.splitlines(), 1):
-                for match in SEQUENTIAL_FEATURE_ID.finditer(line):
+            files.append((path, text))
+    return files, errors
+
+
+def is_vendored_skill_path(path: Path) -> bool:
+    """Vendored skills keep upstream wording, including numbered table headers."""
+    try:
+        relative = path.relative_to(ROOT)
+    except ValueError:
+        return False
+    parts = relative.parts
+    skill_root: Path | None = None
+    if len(parts) >= 4 and parts[0] == "plugins" and parts[2] == "skills":
+        skill_root = ROOT.joinpath(*parts[:4])
+    elif len(parts) >= 3 and parts[0] == ".agents" and parts[1] == "skills":
+        skill_root = ROOT.joinpath(*parts[:3])
+    return bool(skill_root and (skill_root / "UPSTREAM.md").is_file())
+
+
+def is_skill_template_path(path: Path) -> bool:
+    try:
+        relative = path.relative_to(ROOT)
+    except ValueError:
+        return False
+    parts = relative.parts
+    if len(parts) >= 4 and parts[0] == "plugins" and parts[2] == "skills":
+        return True
+    return len(parts) >= 3 and parts[0] == ".agents" and parts[1] == "skills"
+
+
+def reject_sequential_feature_ids() -> list[str]:
+    """Reject leftover sequential feature identifiers in regular text files.
+
+    Skip gitignored paths, symlinks, and non-regular files. Product maps use
+    descriptive reference paths. See
+    plugins/engineering-workflow/skills/product-map/SKILL.md.
+    """
+    files, errors = iter_scannable_text_files()
+    for path, text in files:
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for match in SEQUENTIAL_FEATURE_ID.finditer(line):
+                errors.append(
+                    f"{path.relative_to(ROOT)}:{lineno}: sequential feature identifier "
+                    f"{match.group(0)!r}. Use a descriptive reference path such as "
+                    "features/search-notes.md"
+                )
+    return errors
+
+
+def reject_opaque_skill_ids() -> list[str]:
+    """Reject opaque numbered or lettered IDs in authored skill templates and examples.
+
+    Scan skill files only, and skip vendored skills that keep upstream tables.
+    Mermaid node tokens are allowed when they are not the letter-number IDs
+    this check names. STE rule citations such as Rule 4.5 are not matched.
+    """
+    files, errors = iter_scannable_text_files()
+    for path, text in files:
+        if not is_skill_template_path(path) or is_vendored_skill_path(path):
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for pattern, label in OPAQUE_SKILL_ID_PATTERNS:
+                for match in pattern.finditer(line):
                     errors.append(
-                        f"{path.relative_to(ROOT)}:{lineno}: sequential feature identifier "
-                        f"{match.group(0)!r}. Use a descriptive reference path such as "
-                        "features/search-notes.md"
+                        f"{path.relative_to(ROOT)}:{lineno}: {label} {match.group(0)!r}. "
+                        "Name the row with a short semantic phrase instead of a numbered "
+                        "or lettered identifier"
                     )
     return errors
 
@@ -563,6 +630,7 @@ def main() -> int:
             errors.extend(validate_skill(skill_root))
 
     errors.extend(reject_sequential_feature_ids())
+    errors.extend(reject_opaque_skill_ids())
 
     if errors:
         for error in errors:
@@ -576,7 +644,7 @@ def main() -> int:
         f"Validated {len(plugin_roots)} Agent Plugins v1 packages and {skill_count} independently discoverable skills."
     )
     print(
-        "Validated package containment, skill frontmatter and description lengths, Claude adapters, marketplace synchronization, and descriptive feature references."
+        "Validated package containment, skill frontmatter and description lengths, Claude adapters, marketplace synchronization, descriptive feature references, and semantic skill identifiers."
     )
     return 0
 

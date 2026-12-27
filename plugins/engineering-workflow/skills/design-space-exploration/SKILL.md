@@ -1,6 +1,6 @@
 ---
 name: design-space-exploration
-description: Map the dimensions along which an architectural or design decision can vary, place known options in that space, and surface the unexplored regions and implicit assumptions before a decision gets locked in. Use eagerly when the user is deciding *how* to build something and multiple valid approaches exist — sync vs. async, monolith vs. services, REST vs. GraphQL, storage tier choices, algorithm/data-structure selection — or asks "what are all the ways we could solve this", "what are we not considering", "help me think through this design tradeoff", or wants a systematic pass before committing to an architecture. Unlike the other scenario-design techniques, this isn't about testing an existing system — it's about reasoning about the space of possible systems before one is built. If the goal is instead to enumerate test scenarios for something already built or specified, another scenario-design technique fits better.
+description: Map the dimensions along which an architectural or design decision can vary, place known options in that space, and surface the unexplored regions and implicit assumptions before a decision gets locked in. Use eagerly when the user is deciding *how* to build something and multiple valid approaches exist — sync vs. async, monolith vs. services, REST vs. GraphQL, storage tier choices, algorithm/data-structure selection — or asks "what are all the ways we could solve this", "what are we not considering", "help me think through this design tradeoff", or wants a systematic pass before committing to an architecture. This skill reasons about the space of possible systems before one is built. If the goal is instead to enumerate behavior or test scenarios for something already built or specified, use `scenario-design`.
 ---
 
 # Design Space Exploration
@@ -63,6 +63,8 @@ Some combinations are impossible given system constraints (latency requirements,
 
 ## Output format
 
+Name each design point and unexplored region with a short semantic phrase, and refer to them by those names in the recommendation.
+
 ```markdown
 ## Design Space: [Decision Name]
 
@@ -81,11 +83,11 @@ Some combinations are impossible given system constraints (latency requirements,
 
 ### Design points evaluated
 
-| # | Design | Consistency | Storage | API | Topology | Tradeoff summary |
-|---|---|---|---|---|---|---|
-| A | Current design | Strong | Database | Sync | Single node | Simple; bottleneck at scale; single point of failure |
-| B | Proposed redesign | Eventual | Distributed cache | Async | Active-passive | More complex; resilient; requires conflict resolution logic |
-| C | Unexplored | Causal | Database | Event-driven | Active-passive | May balance simplicity and resilience; not yet analyzed |
+| Design | Consistency | Storage | API | Topology | Tradeoff summary |
+|---|---|---|---|---|---|
+| Current single-node database | Strong | Database | Sync | Single node | Simple; bottleneck at scale; single point of failure |
+| Proposed async cache | Eventual | Distributed cache | Async | Active-passive | More complex; resilient; requires conflict resolution logic |
+| Causal event-driven candidate | Causal | Database | Event-driven | Active-passive | May balance simplicity and resilience; not yet analyzed |
 
 ### Unexplored regions
 
@@ -97,7 +99,7 @@ Some combinations are impossible given system constraints (latency requirements,
 
 ### Recommendation
 
-Design B addresses the resilience requirement but introduces conflict resolution complexity. Region C (causal + event-driven) may offer a better tradeoff and is worth a short spike before committing.
+The proposed async cache addresses the resilience requirement but introduces conflict resolution complexity. The causal event-driven candidate may offer a better tradeoff and is worth a short spike before committing.
 
 **Open questions:**
 - What are the actual consistency requirements? "Strong" may be over-specified for this use case.
@@ -106,7 +108,7 @@ Design B addresses the resilience requirement but introduces conflict resolution
 
 ## Procedure
 
-While drafting, and again before you publish: when a result cannot be realized on the current architecture, and this pass is not already inside `yak-shave`, stop and apply **When the architecture is the obstacle** in `scenario-design`.
+While drafting, and again before you publish: when a chosen design cannot be realized on the current architecture without stacking complexity, and this pass is not already inside `yak-shave`, stop and continue under `yak-shave`.
 
 1. Understand the decision being made and confirm the dimensions with the user — this step benefits most from a quick back-and-forth, since the "right" dimensions are rarely obvious upfront.
 2. Apply the steps above: enumerate values, map known design points, identify unexplored regions, evaluate tradeoffs.

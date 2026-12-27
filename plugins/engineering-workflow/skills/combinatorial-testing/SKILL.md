@@ -59,6 +59,8 @@ Verify that every pair of factor values appears at least once. If any pair is mi
 
 ## Output format
 
+Name each pairwise row with a short semantic phrase for the combination it covers, and refer to rows by that name.
+
 ```markdown
 ## Combinatorial Test Matrix: [System/Feature Name]
 
@@ -76,15 +78,15 @@ Verify that every pair of factor values appears at least once. If any pair is mi
 
 ### Pairwise test cases
 
-| # | Auth mode | Cache | Rate limiting | Debug | Expected outcome |
+| Case | Auth mode | Cache | Rate limiting | Debug | Expected outcome |
 |---|---|---|---|---|---|
-| 1 | local | ON | ON | ON | Request processed, cached, rate checked |
-| 2 | local | ON | OFF | OFF | Request processed, cached, no rate check |
-| 3 | local | OFF | ON | OFF | Request processed, not cached, rate checked |
-| 4 | SSO | ON | ON | OFF | SSO token validated, cached |
-| 5 | SSO | OFF | OFF | OFF | SSO token validated, not cached |
-| 6 | API key | ON | OFF | OFF | API key validated, cached |
-| 7 | API key | OFF | ON | OFF | API key validated, rate checked |
+| Local auth, all checks on | local | ON | ON | ON | Request processed, cached, rate checked |
+| Local auth, cache only | local | ON | OFF | OFF | Request processed, cached, no rate check |
+| Local auth, rate limit only | local | OFF | ON | OFF | Request processed, not cached, rate checked |
+| SSO with cache and rate limit | SSO | ON | ON | OFF | SSO token validated, cached |
+| SSO with no extra checks | SSO | OFF | OFF | OFF | SSO token validated, not cached |
+| API key with cache | API key | ON | OFF | OFF | API key validated, cached |
+| API key with rate limit | API key | OFF | ON | OFF | API key validated, rate checked |
 | ... | | | | | |
 
 **Pair coverage summary:** All pairs covered in N test cases (vs. 48 exhaustive).
